@@ -1,4 +1,4 @@
-/** Icônes SVG en ligne, dessinées pour Kevlagon (trait arrondi, cohérent avec l'interface). */
+/** Icônes SVG en ligne, dessinées pour La Veilleuse (trait arrondi, cohérent avec l'interface). */
 const svg = (body: string, fill = 'none'): string =>
   `<svg viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 

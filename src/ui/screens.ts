@@ -13,7 +13,9 @@ export function openTitle(ov: Overlay, canContinue: boolean, onContinue: () => v
   backdrop(box, 'titre', 'titre_portrait');
   preloadArt();
   const inner = el('div');
-  inner.append(el('div', 'logo', 'Kevlagon'));
+  const logo = el('h1', 'logo', '<span class="logo-la" aria-hidden="true">La</span><span aria-hidden="true">Veilleuse</span>');
+  logo.setAttribute('aria-label', 'La Veilleuse');
+  inner.append(logo);
   inner.append(el('p', 'tagline', 'Pêche paisible, archipel mystérieux, phare éteint.'));
   const menu = el('div', 'menu');
   if (canContinue) menu.append(button('Continuer', 'btn primary', () => { ov.close(true); onContinue(); }));

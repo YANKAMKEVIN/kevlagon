@@ -2,7 +2,7 @@
   "name": "kevlagon",
   "version": "1.0.0",
   "private": true,
-  "description": "Kevlagon : pêche paisible et exploration d'un archipel mystérieux.",
+  "description": "La Veilleuse : pêche paisible et exploration d'un archipel mystérieux.",
   "type": "module",
   "scripts": {
     "dev": "vite",

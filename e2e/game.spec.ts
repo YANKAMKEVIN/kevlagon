@@ -32,7 +32,11 @@ async function newGame(page: Page): Promise<void> {
 test('écran titre puis nouvelle partie, sans erreur', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/');
-  await expect(page.locator('.logo')).toHaveText('Kevlagon');
+  await expect(page.getByRole('heading', { name: 'La Veilleuse' })).toBeVisible();
+  await expect(page).toHaveTitle('La Veilleuse');
+  const manifest = await (await page.request.get('manifest.webmanifest')).json();
+  expect(manifest.name).toBe('La Veilleuse');
+  for (const icon of manifest.icons) expect((await page.request.get(icon.src)).status()).toBe(200);
   // Les illustrations peintes sont servies (aucune image cassée).
   for (const id of ['titre', 'titre_portrait', 'port', 'phare', 'fin', 'opaline']) {
     const res = await page.request.get(`art/${id}.webp`);

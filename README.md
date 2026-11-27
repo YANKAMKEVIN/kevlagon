@@ -1,4 +1,4 @@
-# Kevlagon
+# La Veilleuse
 
 **Pêche paisible, archipel mystérieux, phare éteint.**
 
@@ -33,6 +33,8 @@ npm run dev        # serveur de développement
 npm run ci         # types + lint + tests unitaires avec couverture + build
 npm run e2e        # parcours complet automatisé dans Chromium (bureau et mobile)
 ```
+
+Le dépôt garde son nom technique `kevlagon` (et l'adresse du jeu ne change pas).
 
 Le paramètre `?bot` lance le pilote automatique (par exemple `?bot&speed=60`) : il joue toute la partie avec les mêmes entrées qu’un joueur.
 
