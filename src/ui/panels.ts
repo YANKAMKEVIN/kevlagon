@@ -7,6 +7,7 @@ import { journalHint, KEEPER, LETTERS } from '../core/story';
 import type { UpgradeKind } from '../core/types';
 import { ZONE_LABEL, type World } from '../core/world';
 import { fishSprite } from '../render/fishArt';
+import { banner } from './art';
 import { button, el, esc, fmtSize } from './dom';
 import { ICON } from './icons';
 import type { Overlay } from './overlay';
@@ -41,7 +42,7 @@ export function openPort(ov: Overlay, s: GameState, run: (c: PortCommand) => voi
     );
     const sellRow = el('div', 'row');
     sellRow.append(sell);
-    return [head, hold, sellRow, ups, actions];
+    return [banner('port'), head, hold, sellRow, ups, actions];
   };
   const panel = ov.panel('port', [], onLeave);
   const refresh = (): void => {
@@ -117,7 +118,7 @@ export function openJournal(ov: Overlay, s: GameState, w: World): void {
     if (f) list.prepend(letterNode(i));
   });
   const hint = el('div', 'hint', `<b>Piste :</b> ${esc(journalHint(s.bottles, legendReady(s, w), s.ended))}`);
-  ov.panel('journal', [head, hint, list]);
+  ov.panel('journal', [banner('phare'), head, hint, list]);
 }
 
 export function openLetter(ov: Overlay, index: number, onClose: () => void): void {
@@ -128,5 +129,5 @@ export function openLetter(ov: Overlay, index: number, onClose: () => void): voi
   const row = el('div', 'row');
   row.style.marginTop = '14px';
   row.append(ok);
-  ov.panel('letter', [head, letterNode(index), hint, row], onClose);
+  ov.panel('letter', [banner('phare'), head, letterNode(index), hint, row], onClose);
 }

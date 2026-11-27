@@ -2,6 +2,7 @@ import { getFish, sellValue } from '../core/fish';
 import type { GameState } from '../core/state';
 import { ENDING, INTRO } from '../core/story';
 import { fishSprite } from '../render/fishArt';
+import { backdrop, banner, preloadArt } from './art';
 import { button, el, esc, fmtSize } from './dom';
 import type { Overlay } from './overlay';
 
@@ -9,6 +10,8 @@ const DPR = (): number => Math.min(2, window.devicePixelRatio || 1);
 
 export function openTitle(ov: Overlay, canContinue: boolean, onContinue: () => void, onNew: () => void): void {
   const box = el('div', 'title');
+  backdrop(box, 'titre', 'titre_portrait');
+  preloadArt();
   const inner = el('div');
   inner.append(el('div', 'logo', 'Kevlagon'));
   inner.append(el('p', 'tagline', 'Pêche paisible, archipel mystérieux, phare éteint.'));
@@ -23,6 +26,7 @@ export function openTitle(ov: Overlay, canContinue: boolean, onContinue: () => v
 
 export function openStory(ov: Overlay, name: string, lines: readonly string[], cta: string, extra: HTMLElement | null, onDone: () => void): void {
   const box = el('div', `title ${name === 'ending' ? 'ending' : ''}`);
+  backdrop(box, name === 'ending' ? 'fin' : 'phare');
   const inner = el('div');
   const story = el('div', 'story');
   lines.forEach((l, i) => {
@@ -55,7 +59,8 @@ export function openCatch(ov: Overlay, fishId: string, sizeCm: number, isNew: bo
   if (isNew) box.append(el('span', 'badge', 'Nouvelle espèce !'));
   else if (record) box.append(el('span', 'badge', 'Nouveau record !'));
   box.append(el('h2', '', esc(f.name)));
-  box.append(fishSprite(f, Math.round(300 * DPR())));
+  if (f.legendary) box.append(banner('opaline', 'hero'));
+  else box.append(fishSprite(f, Math.round(300 * DPR())));
   const stats = el('div', 'stats');
   stats.innerHTML = `<span><b>${fmtSize(sizeCm)}</b>taille</span>${f.legendary ? '' : `<span><b>${sellValue(fishId, sizeCm)}</b>pièces</span>`}`;
   box.append(stats);

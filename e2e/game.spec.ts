@@ -33,6 +33,12 @@ test('écran titre puis nouvelle partie, sans erreur', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/');
   await expect(page.locator('.logo')).toHaveText('Kevlagon');
+  // Les illustrations peintes sont servies (aucune image cassée).
+  for (const id of ['titre', 'titre_portrait', 'port', 'phare', 'fin', 'opaline']) {
+    const res = await page.request.get(`art/${id}.webp`);
+    expect(res.status(), id).toBe(200);
+    expect(res.headers()['content-type']).toContain('image/webp');
+  }
   await newGame(page);
   await expect(page.locator('.action')).toHaveText('Accoster');
   expect(errors).toEqual([]);
