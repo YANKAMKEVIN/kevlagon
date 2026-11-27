@@ -1,0 +1,76 @@
+import { button, el } from './dom';
+
+/** Une seule fenêtre à la fois ; le jeu se met en pause tant qu'elle est ouverte. */
+export class Overlay {
+  private current: HTMLElement | null = null;
+  private onClose: (() => void) | null = null;
+  private toasts = el('div', 'toasts');
+
+  constructor(private readonly root: HTMLElement) {
+    root.append(this.toasts);
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Escape' && this.current?.dataset.closable === '1') {
+        e.stopImmediatePropagation();
+        this.close();
+      }
+    });
+  }
+
+  get open(): boolean {
+    return this.current !== null;
+  }
+
+  get name(): string {
+    return this.current?.dataset.name ?? '';
+  }
+
+  /** Fenêtre de panneau classique avec bouton de fermeture. */
+  panel(name: string, content: HTMLElement[], onClose?: () => void, closable = true): HTMLElement {
+    const panel = el('div', 'panel');
+    if (closable) {
+      const x = button('×', 'close', () => this.close());
+      x.setAttribute('aria-label', 'Fermer');
+      panel.append(x);
+    }
+    panel.append(...content);
+    const veil = el('div', 'veil');
+    veil.append(panel);
+    if (closable) {
+      veil.addEventListener('click', (e) => {
+        if (e.target === veil) this.close();
+      });
+    }
+    this.show(name, veil, onClose, closable);
+    return panel;
+  }
+
+  show(name: string, node: HTMLElement, onClose?: () => void, closable = true): void {
+    this.close(true);
+    node.dataset.name = name;
+    node.dataset.closable = closable ? '1' : '0';
+    this.current = node;
+    this.onClose = onClose ?? null;
+    this.root.append(node);
+    // On focalise la fenêtre elle-même : relâcher Espace ne doit pas cliquer un bouton par accident.
+    const target = node.querySelector<HTMLElement>('.panel') ?? node;
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+  }
+
+  close(silent = false): void {
+    if (!this.current) return;
+    this.current.remove();
+    this.current = null;
+    const cb = this.onClose;
+    this.onClose = null;
+    if (!silent && cb) cb();
+  }
+
+  toast(text: string): void {
+    const t = el('div', 'toast');
+    t.textContent = text;
+    this.toasts.append(t);
+    while (this.toasts.children.length > 3) this.toasts.firstElementChild?.remove();
+    setTimeout(() => t.remove(), 3300);
+  }
+}

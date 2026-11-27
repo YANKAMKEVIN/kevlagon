@@ -1,0 +1,53 @@
+# Kevlagon
+
+**Pêche paisible, archipel mystérieux, phare éteint.**
+
+Le phare de l’île Brume s’est éteint et son gardien, Élio, a disparu en laissant des bouteilles à la mer. Tu hérites d’un vieux ponton au port de Lagon-Clair : pêche, améliore ton bateau, explore le lagon jusqu’aux abysses et suis la piste des bouteilles.
+
+▶ **Jouer :** https://yankamkevin.github.io/kevlagon/ (ordinateur et mobile)
+
+## Ce qu’il y a dedans
+
+- **Pêche en trois temps** : lancer, ferrer au « ! », puis mouliner en gérant la tension (maintenir pour ramener, relâcher quand le poisson tire).
+- **Bestiaire de 24 espèces** dessinées procéduralement, chacune avec sa zone, son heure, sa taille record et une ligne de description.
+- **Quatre zones** : lagon turquoise, récif corallien, grand large, fosse des abysses. Les deux dernières s’ouvrent avec une meilleure coque.
+- **Jour et nuit** : poissons et bouteilles nocturnes, lanterne, lumière dorée au crépuscule, bioluminescence.
+- **Quatre améliorations** (coque, canne, cale, lanterne), 13 paliers au total.
+- **Un mystère en six lettres** et une fin à découvrir.
+- **Sauvegarde automatique** versionnée, avec somme de contrôle, copie de secours et migrations.
+- **Ambiance sonore générée** (houle, boîte à musique pentatonique, bruitages), sans aucun fichier audio.
+
+## Commandes
+
+| | Ordinateur | Mobile |
+|---|---|---|
+| Naviguer | Flèches, ZQSD ou WASD, ou clic maintenu | Glisser n’importe où (joystick) |
+| Agir / mouliner | Espace (maintenir pour mouliner) | Gros bouton doré |
+| Bestiaire, journal, son, pause | B, J, M, Échap | Boutons en haut à droite |
+
+## Développement
+
+```bash
+npm ci
+npm run dev        # serveur de développement
+npm run ci         # types + lint + tests unitaires avec couverture + build
+npm run e2e        # parcours complet automatisé dans Chromium (bureau et mobile)
+```
+
+Le paramètre `?bot` lance le pilote automatique (par exemple `?bot&speed=60`) : il joue toute la partie avec les mêmes entrées qu’un joueur.
+
+## Architecture
+
+```
+src/
+  core/     logique pure et déterministe, sans DOM : monde, pêche, économie, histoire, sauvegarde, pilote automatique
+  render/   rendu Canvas 2D : terrain pré-rendu, écume, caustiques, lumières nocturnes, sprites, poissons procéduraux
+  ui/       interface DOM : HUD, port, bestiaire, journal, écrans, contrôles clavier/souris/tactile
+  audio/    son procédural Web Audio
+tests/      tests unitaires Vitest (logique et parcours complet simulé)
+e2e/        tests Playwright de bout en bout (bureau + mobile)
+```
+
+- Le cœur du jeu est une simulation déterministe (`step(state, world, input, dt, rng)`). Le même code sert au joueur, au pilote automatique et aux tests.
+- Le terrain est rendu une seule fois au chargement (eau, îles, deux bandes d’écume), puis seule une fenêtre visible est copiée à chaque image. Résolution plafonnée à 2×, lumières calculées en quart de résolution : fluide sur mobile.
+- La CI bloque le déploiement si les types, le lint, les tests unitaires (seuils de couverture) ou le parcours complet dans le navigateur échouent.
