@@ -16,6 +16,7 @@ Le phare de l’île Brume s’est éteint et son gardien, Élio, a disparu en l
 - **Un mystère en six lettres** et une fin à découvrir.
 - **Sauvegarde automatique** versionnée, avec somme de contrôle, copie de secours et migrations.
 - **Ambiance sonore générée** (houle, boîte à musique pentatonique, bruitages), sans aucun fichier audio.
+- **Réglages** (pause ou écran titre) : qualité graphique (automatique, haute, économie) et mouvements (comme l’appareil, réduits, complets). Le réglage « réduire les animations » du système est suivi par défaut : l’eau, les palmiers et la barque cessent de tanguer, rien ne clignote.
 
 ## Commandes
 
@@ -24,6 +25,7 @@ Le phare de l’île Brume s’est éteint et son gardien, Élio, a disparu en l
 | Naviguer | Flèches, ZQSD ou WASD, ou clic maintenu | Glisser n’importe où (joystick) |
 | Agir / mouliner | Espace (maintenir pour mouliner) | Gros bouton doré |
 | Bestiaire, journal, son, pause | B, J, M, Échap | Boutons en haut à droite |
+| Menus | Tab, Entrée, flèches, Échap | Toucher |
 
 ## Développement
 
@@ -34,7 +36,10 @@ npm run ci         # types + lint + tests unitaires avec couverture + build
 npm run e2e        # parcours complet automatisé dans Chromium (bureau et mobile)
 npm run ci:full    # tout ce qui précède, e2e compris
 PW_PORT=5321 npm run e2e   # autre port pour le serveur de test
+npm run captures   # (après build) captures de référence des écrans dans docs/captures/
 ```
+
+Les [captures de référence](docs/captures/) montrent les écrans principaux (titre, mer de jour et de nuit, pêche, port, bestiaire, journal, réglages, mobile). La CI les régénère à chaque passage (artefact « captures ») pour comparer avant/après.
 
 Le dépôt garde son nom technique `kevlagon` (et l'adresse du jeu ne change pas).
 
@@ -50,7 +55,8 @@ src/
   audio/    son procédural Web Audio
 tests/      tests unitaires Vitest (logique, sauvegarde, parcours complet simulé, taille des fichiers)
 e2e/        tests Playwright de bout en bout (bureau + mobile : parcours, sauvegarde abîmée,
-            stockage interdit, onglet caché, joystick tactile, DPR plafonné)
+            stockage interdit, onglet caché, joystick tactile, DPR plafonné, réglages)
+tools/      captures de référence (captures.mjs)
 ```
 
 - Le cœur du jeu est une simulation déterministe (`step(state, world, input, dt, rng)`). Le même code sert au joueur, au pilote automatique et aux tests.
