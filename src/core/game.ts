@@ -73,13 +73,16 @@ function sailBoat(s: GameState, w: World, input: Input, dt: number, events: Game
   }
   const nx = b.x + Math.cos(b.angle) * b.speed * dt;
   const ny = b.y + Math.sin(b.angle) * b.speed * dt;
-  const zone = zoneAtPx(w, nx, ny);
-  if (ZONE_HULL[zone] > s.upgrades.coque) {
+  const forbidden = (x: number, y: number): boolean => ZONE_HULL[zoneAtPx(w, x, y)] > s.upgrades.coque;
+  const bounce = (x: number, y: number): void => {
     b.speed = -Math.abs(b.speed) * 0.3;
     if (s.blockedCooldown <= 0) {
-      events.push({ type: 'blocked', zone });
+      events.push({ type: 'blocked', zone: zoneAtPx(w, x, y) });
       s.blockedCooldown = 3;
     }
+  };
+  if (forbidden(nx, ny)) {
+    bounce(nx, ny);
     return;
   }
   const moved = Math.hypot(nx - b.x, ny - b.y);
@@ -87,9 +90,12 @@ function sailBoat(s: GameState, w: World, input: Input, dt: number, events: Game
     b.x = nx;
     b.y = ny;
   } else if (!isLandPx(w, nx, b.y)) {
+    // Glissade le long de la côte : la case d'arrivée doit elle aussi être permise à la coque.
+    if (forbidden(nx, b.y)) return bounce(nx, b.y);
     b.x = nx;
     b.speed *= 0.7;
   } else if (!isLandPx(w, b.x, ny)) {
+    if (forbidden(b.x, ny)) return bounce(b.x, ny);
     b.y = ny;
     b.speed *= 0.7;
   } else {
