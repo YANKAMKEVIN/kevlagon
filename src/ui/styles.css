@@ -23,6 +23,8 @@ body { touch-action: none; user-select: none; -webkit-user-select: none; overscr
 #scene { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; }
 #ui { position: fixed; inset: 0; pointer-events: none; }
 #ui > * { pointer-events: auto; }
+/* Le joystick (invisible au repos) et les bulles d'info ne doivent jamais avaler un toucher destiné à la mer. */
+#ui > .stick, #ui > .toasts { pointer-events: none; }
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
 button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
