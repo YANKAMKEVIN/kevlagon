@@ -30,7 +30,7 @@ function wing(ctx: CanvasRenderingContext2D, x: number, y: number, a: number, fl
   ctx.stroke();
 }
 
-/** Oiseaux et ombres de nuages, visibles le jour seulement. */
+/** Oiseaux et ombres de nuages, visibles le jour seulement (pas d'oiseaux en mouvements réduits). */
 export function drawSky(
   ctx: CanvasRenderingContext2D,
   ambient: Ambient,
@@ -39,11 +39,12 @@ export function drawSky(
   camY: number,
   t: number,
   night: number,
+  birds = true,
 ): void {
   if (night >= 0.7) return;
   const day = 1 - night;
   ctx.lineWidth = 2;
-  for (const b of ambient.birds) {
+  if (birds) for (const b of ambient.birds) {
     const flap = Math.sin(b.phase * 9) * 5;
     ctx.strokeStyle = `rgba(0,30,50,${0.15 * day})`;
     wing(ctx, b.x + 30, b.y + 40, b.a, flap);

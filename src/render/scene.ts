@@ -1,6 +1,7 @@
 import { daylight, goldenHour } from '../core/clock';
 import { bottleVisible, nextBottle } from '../core/game';
 import { hash2 } from '../core/rng';
+import type { RenderProfile } from '../core/settings';
 import type { GameState } from '../core/state';
 import type { GameEvent, Vec2 } from '../core/types';
 import { isLandTile, TILE, tileCenter, type World } from '../core/world';
@@ -39,6 +40,10 @@ export class Scene {
   camY = 0;
   /** Horloge d'animation (secondes). */
   t = 0;
+  /** Horloge du décor : figée quand les mouvements sont réduits (reflets, écume, tangage, palmiers). */
+  deco = 0;
+  /** Profil de rendu courant (qualité et mouvements). */
+  profile: RenderProfile = { dprCap: 2, rich: true, calm: false };
   private bitePulse = 0;
   private camReady = false;
 
@@ -56,8 +61,18 @@ export class Scene {
     this.resize();
   }
 
+  /** Applique un nouveau profil ; la densité de pixels change, donc on redimensionne. */
+  setProfile(p: RenderProfile): void {
+    this.profile = p;
+    this.resize();
+  }
+
+  get pixelRatio(): number {
+    return this.dpr;
+  }
+
   resize(): void {
-    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    this.dpr = Math.min(this.profile.dprCap, window.devicePixelRatio || 1);
     this.w = this.canvas.clientWidth || window.innerWidth;
     this.h = this.canvas.clientHeight || window.innerHeight;
     this.canvas.width = Math.round(this.w * this.dpr);
@@ -82,6 +97,8 @@ export class Scene {
 
   render(s: GameState, dt: number): void {
     this.t += dt;
+    if (!this.profile.calm) this.deco += dt;
+    const { rich } = this.profile;
     this.bitePulse = Math.max(0, this.bitePulse - dt * 1.5);
     const { ctx, zoom, dpr } = this;
     const vw = this.w / zoom;
@@ -100,7 +117,7 @@ export class Scene {
     this.camY += (ty - this.camY) * k;
     const night = 1 - daylight(s.clock.hour);
     this.ambient.update(dt, s.boat.x, s.boat.y, Math.max(vw, vh) * 0.6);
-    if (s.mode === 'sail' && Math.abs(s.boat.speed) > 30 && Math.random() < dt * 24) {
+    if (rich && s.mode === 'sail' && Math.abs(s.boat.speed) > 30 && Math.random() < dt * 24) {
       const side = (Math.random() - 0.5) * 14;
       const back = 16 + Math.random() * 4;
       const c = Math.cos(s.boat.angle);
@@ -112,14 +129,16 @@ export class Scene {
     ctx.imageSmoothingEnabled = true;
     this.layer(this.terrain.water);
     this.drawCaustics(vw, vh, 1 - night * 0.8);
-    this.drawSwimmers(night);
-    this.drawGlints(vw, vh, night);
+    if (rich) {
+      if (!this.profile.calm) this.drawSwimmers(night);
+      this.drawGlints(vw, vh, night);
+    }
     this.drawShore();
     this.drawPuffs();
     this.layer(this.terrain.land);
     this.drawProps(s, vw, vh, night);
     this.drawBoatAndLine(s, night);
-    drawSky(ctx, this.ambient, this.cloud, this.camX, this.camY, this.t, night);
+    drawSky(ctx, this.ambient, this.cloud, this.camX, this.camY, this.deco, night, !this.profile.calm);
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const lineOut = s.mode === 'fish' && s.fishing.phase !== 'idle';
@@ -129,9 +148,9 @@ export class Scene {
       ctx.fillStyle = `rgba(255,128,64,${g * 0.16})`;
       ctx.fillRect(0, 0, this.w, this.h);
     }
-    this.lighting.draw(ctx, night, lights, this.t);
+    this.lighting.draw(ctx, night, lights, this.deco);
     if (this.vignette) ctx.drawImage(this.vignette, 0, 0, this.w, this.h);
-    drawMarkers(ctx, this.overlays.collectMarkers(s, this), this.w, this.h, this.t);
+    drawMarkers(ctx, this.overlays.collectMarkers(s, this), this.w, this.h, this.deco);
   }
 
   private layer(img: HTMLCanvasElement): void {
@@ -149,7 +168,8 @@ export class Scene {
     const { ctx } = this;
     ctx.save();
     ctx.globalAlpha = 0.5 * alpha;
-    for (let i = 0; i < CAUSTIC_LAYERS.length; i += 2) {
+    const layers = this.profile.rich ? CAUSTIC_LAYERS.length : 2;
+    for (let i = 0; i < layers; i += 2) {
       const sp = CAUSTIC_LAYERS[i] as number;
       const off = CAUSTIC_LAYERS[i + 1] as number;
       // Matrice réutilisée : translation puis échelle 1,6 (équivaut à translateSelf().scaleSelf()).
@@ -158,8 +178,8 @@ export class Scene {
       m.b = 0;
       m.c = 0;
       m.d = 1.6;
-      m.e = this.t * sp + off;
-      m.f = this.t * sp * 0.6 + off;
+      m.e = this.deco * sp + off;
+      m.f = this.deco * sp * 0.6 + off;
       this.caustics.setTransform(m);
       ctx.fillStyle = this.caustics;
       ctx.fillRect(this.camX, this.camY, vw, vh);
@@ -195,10 +215,10 @@ export class Scene {
       for (let tx = x0 - 1; tx <= x0 + vw / TILE + 1; tx++) {
         const h = hash2(tx, ty, 5);
         if (h > 0.16 || isLandTile(this.world, tx, ty)) continue;
-        const ph = Math.sin(this.t * (1 + h * 4) + h * 50);
+        const ph = Math.sin(this.deco * (1 + h * 4) + h * 50);
         if (ph < 0.2) continue;
         const x = (tx + hash2(tx, ty, 9)) * TILE;
-        const y = (ty + hash2(tx, ty, 13)) * TILE + Math.sin(this.t + h * 9) * 3;
+        const y = (ty + hash2(tx, ty, 13)) * TILE + Math.sin(this.deco + h * 9) * 3;
         ctx.strokeStyle = night > 0.6 ? `rgba(150,240,255,${(ph - 0.2) * 0.35})` : `rgba(255,255,255,${(ph - 0.2) * 0.55})`;
         ctx.beginPath();
         ctx.arc(x, y, 5 + h * 20, Math.PI * 1.15, Math.PI * 1.85);
@@ -210,9 +230,9 @@ export class Scene {
   private drawShore(): void {
     const { ctx } = this;
     ctx.save();
-    ctx.globalAlpha = 0.55 + Math.sin(this.t * 1.4) * 0.35;
+    ctx.globalAlpha = 0.55 + Math.sin(this.deco * 1.4) * 0.35;
     this.layer(this.terrain.foamA);
-    ctx.globalAlpha = 0.5 + Math.sin(this.t * 1.4 + 2.2) * 0.4;
+    ctx.globalAlpha = 0.5 + Math.sin(this.deco * 1.4 + 2.2) * 0.4;
     this.layer(this.terrain.foamB);
     ctx.restore();
   }
@@ -246,17 +266,17 @@ export class Scene {
       const x = (p.x + 0.5) * TILE;
       const y = (p.y + 0.5) * TILE;
       if (!inView(x, y)) continue;
-      drawPalm(ctx, x, y, 1 + hash2(p.x, p.y, 3) * 0.4, Math.sin(this.t * 1.2 + p.x) * 2);
+      drawPalm(ctx, x, y, 1 + hash2(p.x, p.y, 3) * 0.4, Math.sin(this.deco * 1.2 + p.x) * 2);
     }
     const port = tileCenter(world.port);
-    if (inView(port.x, port.y)) drawPort(ctx, port.x, port.y, tileCenter(world.dock).y, this.t, night);
+    if (inView(port.x, port.y)) drawPort(ctx, port.x, port.y, tileCenter(world.dock).y, this.deco, night);
     const lh = tileCenter(world.lighthouse);
-    if (inView(lh.x, lh.y)) drawLighthouse(ctx, lh.x, lh.y, s.ended, this.t);
+    if (inView(lh.x, lh.y)) drawLighthouse(ctx, lh.x, lh.y, s.ended, this.deco);
     const b = nextBottle(s);
     const bp = world.bottles[b];
     if (bp && bottleVisible(s, b)) {
       const c = tileCenter(bp);
-      if (inView(c.x, c.y)) drawBottle(ctx, c.x, c.y, this.t);
+      if (inView(c.x, c.y)) drawBottle(ctx, c.x, c.y, this.deco);
     }
     if (b === -1 && !s.ended) {
       const c = tileCenter(world.legendSpot);
@@ -264,8 +284,8 @@ export class Scene {
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
         for (let i = 0; i < 18; i++) {
-          const a = this.t * 0.4 + i * 0.35;
-          const r = 30 + ((i * 23) % 70) + Math.sin(this.t + i) * 8;
+          const a = this.deco * 0.4 + i * 0.35;
+          const r = 30 + ((i * 23) % 70) + Math.sin(this.deco + i) * 8;
           ctx.fillStyle = `rgba(160,240,255,${0.08 + night * 0.3})`;
           ctx.beginPath();
           ctx.arc(c.x + Math.cos(a) * r, c.y + Math.sin(a) * r, 2.5, 0, Math.PI * 2);
@@ -280,8 +300,8 @@ export class Scene {
     const { ctx } = this;
     ctx.save();
     ctx.translate(s.boat.x, s.boat.y);
-    ctx.rotate(s.boat.angle + Math.sin(this.t * 2) * 0.03);
-    drawBoat(ctx, s.upgrades.coque, s.upgrades.lanterne, night, this.t);
+    ctx.rotate(s.boat.angle + Math.sin(this.deco * 2) * 0.03);
+    drawBoat(ctx, s.upgrades.coque, s.upgrades.lanterne, night, this.deco);
     ctx.restore();
     if (s.mode === 'fish' && s.fishing.phase !== 'idle') drawFishingLine(ctx, s, this.bobber(s), this.t, this.bitePulse);
   }
