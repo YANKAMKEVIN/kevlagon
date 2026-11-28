@@ -10,10 +10,12 @@ import { generateWorld, ZONE_LABEL } from './core/world';
 import { Scene } from './render/scene';
 import { el } from './ui/dom';
 import { Hud } from './ui/hud';
+import { Display } from './ui/display';
 import { Controls } from './ui/input';
 import { Overlay } from './ui/overlay';
 import { openBestiary, openJournal, openLetter, openPort } from './ui/panels';
 import { openCatch, openEnding, openIntro, openPause, openTitle } from './ui/screens';
+import { openSettings } from './ui/settingsPanel';
 
 const params = new URLSearchParams(location.search);
 const BOT = params.has('bot');
@@ -37,6 +39,7 @@ async function boot(): Promise<void> {
   const scene = new Scene(canvas, world);
   loading.remove();
   const { storage: store, persistent } = pickStorage(() => window.localStorage);
+  const display = new Display(store, (p) => scene.setProfile(p));
   const loaded = loadGame(store, world);
   let state: GameState = loaded.state;
   // « Continuer » n'est proposé que s'il y a vraiment une partie à reprendre.
@@ -66,7 +69,7 @@ async function boot(): Promise<void> {
       openJournal(ov, state, world);
     },
     sound: () => sound.toggle(),
-    pause: () => !ov.open && openPause(ov, () => {}, toTitle),
+    pause: () => !ov.open && pause(),
     actionDown: () => {
       sound.unlock();
       controls.press();
@@ -82,8 +85,18 @@ async function boot(): Promise<void> {
     if (code === 'KeyB' && !ov.open) openBestiary(ov, state);
     if (code === 'KeyJ' && !ov.open) openJournal(ov, state, world);
     if (code === 'KeyM') sound.toggle();
-    if (code === 'Escape' && !ov.open) openPause(ov, () => {}, toTitle);
+    if (code === 'Escape' && !ov.open) pause();
   };
+
+  // Réglages : depuis la pause ou l'écran titre, avec retour à l'écran d'origine.
+  function settings(back: () => void): void {
+    openSettings(ov, display.settings, (next) => {
+      if (!display.update(next)) ov.toast('Réglages appliqués, mais le navigateur refuse de les mémoriser.');
+    }, back, () => display.describe());
+  }
+  function pause(): void {
+    openPause(ov, () => {}, toTitle, () => settings(pause));
+  }
 
   function handle(events: GameEvent[]): void {
     for (let i = 0; i < events.length; i++) {
@@ -170,7 +183,7 @@ async function boot(): Promise<void> {
     save();
     playing = false;
     hud.root.hidden = true;
-    openTitle(ov, canContinue, () => start(false), () => start(true));
+    openTitle(ov, canContinue, () => start(false), () => start(true), () => settings(toTitle));
   }
 
   const hourParam = params.get('hour');
@@ -196,7 +209,7 @@ async function boot(): Promise<void> {
   window.addEventListener('pointerdown', () => sound.unlock(), { once: true });
 
   // Instantané lu par les tests e2e : un seul objet, mis à jour sur place (aucune allocation par image).
-  const snapshot = { ended: false, bottles: 0, species: 0, coins: 0, upgrades: { ...state.upgrades }, day: 1, hour: 0, mode: '', overlay: '', frames: 0 };
+  const snapshot = { quality: '', calm: false, dpr: 1, ended: false, bottles: 0, species: 0, coins: 0, upgrades: { ...state.upgrades }, day: 1, hour: 0, mode: '', overlay: '', frames: 0 };
   (window as unknown as { __kevlagon: typeof snapshot }).__kevlagon = snapshot;
   const expose = (): void => {
     snapshot.ended = state.ended;
@@ -213,6 +226,9 @@ async function boot(): Promise<void> {
     snapshot.frames++;
     snapshot.mode = state.mode;
     snapshot.overlay = ov.name;
+    snapshot.quality = display.profile.rich ? 'haute' : 'economie';
+    snapshot.calm = display.profile.calm;
+    snapshot.dpr = scene.pixelRatio;
   };
 
   let last = performance.now();

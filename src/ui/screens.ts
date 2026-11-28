@@ -8,7 +8,7 @@ import type { Overlay } from './overlay';
 
 const DPR = (): number => Math.min(2, window.devicePixelRatio || 1);
 
-export function openTitle(ov: Overlay, canContinue: boolean, onContinue: () => void, onNew: () => void): void {
+export function openTitle(ov: Overlay, canContinue: boolean, onContinue: () => void, onNew: () => void, onSettings?: () => void): void {
   const box = el('div', 'title');
   backdrop(box, 'titre', 'titre_portrait');
   preloadArt();
@@ -20,6 +20,7 @@ export function openTitle(ov: Overlay, canContinue: boolean, onContinue: () => v
   const menu = el('div', 'menu');
   if (canContinue) menu.append(button('Continuer', 'btn primary', () => { ov.close(true); onContinue(); }));
   menu.append(button(canContinue ? 'Nouvelle partie' : 'Lever l’ancre', canContinue ? 'btn' : 'btn primary', () => { ov.close(true); onNew(); }));
+  if (onSettings) menu.append(button('Réglages', 'btn', () => { ov.close(true); onSettings(); }));
   inner.append(menu);
   inner.append(el('p', 'credit', 'Clavier : flèches ou ZQSD, Espace · Tactile : glisse pour naviguer, gros bouton pour agir'));
   box.append(inner);
@@ -72,7 +73,7 @@ export function openCatch(ov: Overlay, fishId: string, sizeCm: number, isNew: bo
   ov.panel('catch', [box], onClose);
 }
 
-export function openPause(ov: Overlay, onResume: () => void, onTitle: () => void): void {
+export function openPause(ov: Overlay, onResume: () => void, onTitle: () => void, onSettings?: () => void): void {
   const head = el('div', '', '<h2>Pause</h2><p class="sub">La partie est sauvegardée automatiquement.</p>');
   const help = el(
     'div',
@@ -81,6 +82,8 @@ export function openPause(ov: Overlay, onResume: () => void, onTitle: () => void
   );
   const row = el('div', 'row');
   row.style.marginTop = '16px';
-  row.append(button('Reprendre', 'btn primary', () => ov.close()), button('Écran titre', 'btn', () => { ov.close(true); onTitle(); }));
+  row.append(button('Reprendre', 'btn primary', () => ov.close()));
+  if (onSettings) row.append(button('Réglages', 'btn', () => { ov.close(true); onSettings(); }));
+  row.append(button('Écran titre', 'btn', () => { ov.close(true); onTitle(); }));
   ov.panel('pause', [head, help, row], onResume);
 }

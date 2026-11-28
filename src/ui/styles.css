@@ -144,9 +144,6 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
   .reel { left: 16px; transform: none; width: calc(100vw - 130px); bottom: calc(30px + var(--safe-b)); }
   @keyframes shake { 50% { transform: translateX(2px); } }
 }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition: none !important; }
-}
 .panel:focus, .title:focus { outline: none; }
 
 /* Illustrations peintes */
@@ -158,3 +155,17 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .catch img.hero { width: min(340px, 86%); display: block; margin: 0 auto; filter: drop-shadow(0 10px 30px rgba(150,235,255,0.45)); }
 @media (max-width: 560px) { .banner { width: calc(100% + 36px); margin: -18px -18px 14px; } }
 .logo-la { display: block; font-size: 0.42em; letter-spacing: 0.04em; line-height: 1; margin-bottom: 0.08em; }
+
+/* Réglages */
+.choices { border: 1px solid rgba(255,255,255,0.14); border-radius: 16px; margin: 14px 0 0; padding: 8px 12px 12px; }
+.choices legend { padding: 0 6px; font-weight: 800; color: var(--gold); }
+.choice { display: flex; gap: 12px; align-items: flex-start; padding: 10px 8px; border-radius: 12px; cursor: pointer; min-height: 44px; }
+.choice:has(input:checked) { background: rgba(255,212,121,0.14); }
+.choice input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--gold); flex: none; }
+.choice input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.choice span { display: grid; gap: 2px; }
+.choice small { opacity: 0.8; font-size: 13px; }
+.settings-status { margin-top: 12px; }
+/* Mouvements réduits forcés depuis les réglages (ou hérités du système, voir display.ts). */
+html.calm *, html.calm *::before, html.calm *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
+html.calm .story p { animation-delay: 0s !important; }
