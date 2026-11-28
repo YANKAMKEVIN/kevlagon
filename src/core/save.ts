@@ -3,7 +3,7 @@ import { maxTier } from './economy';
 import { hashString } from './rng';
 import { newGame, type GameState } from './state';
 import type { BestiaryEntry, Catch, UpgradeKind } from './types';
-import { WORLD_PX, type World } from './world';
+import { isLandPx, WORLD_PX, ZONE_HULL, zoneAtPx, type World } from './world';
 
 export const SAVE_VERSION = 2;
 export const SAVE_KEY = 'kevlagon.save';
@@ -86,6 +86,14 @@ export function sanitize(raw: Json, world: World): GameState {
   };
   s.mode = raw.mode === 'port' ? 'port' : 'sail';
   s.rngState = Math.floor(num(raw.rngState, s.rngState, 0, 0xffffffff)) >>> 0;
+  // Un bateau sur la terre ou dans une zone interdite à sa coque resterait bloqué à jamais :
+  // on le ramène au quai (cas d'une migration ou d'une sauvegarde bricolée).
+  if (isLandPx(world, s.boat.x, s.boat.y) || ZONE_HULL[zoneAtPx(world, s.boat.x, s.boat.y)] > s.upgrades.coque) {
+    const start = newGame(world).boat;
+    s.boat.x = start.x;
+    s.boat.y = start.y;
+    s.boat.angle = start.angle;
+  }
   return s;
 }
 
@@ -108,7 +116,24 @@ export function serialize(s: GameState, now = Date.now()): string {
   return JSON.stringify(env);
 }
 
-export type LoadSource = 'primary' | 'backup' | 'new';
+/**
+ * - `primary` / `backup` : sauvegarde relue depuis cet emplacement ;
+ * - `new` : aucune sauvegarde ;
+ * - `unreadable` : quelque chose était stocké mais rien n'a pu être relu (corrompu ou version future).
+ */
+export type LoadSource = 'primary' | 'backup' | 'new' | 'unreadable';
+
+/** Vérifie l'enveloppe (JSON, version connue, somme de contrôle) sans reconstruire la partie. */
+export function isIntact(text: string | null): boolean {
+  if (!text) return false;
+  try {
+    const env: unknown = JSON.parse(text);
+    if (!isObj(env) || typeof env.v !== 'number' || env.v < 1 || env.v > SAVE_VERSION || !isObj(env.data)) return false;
+    return env.v < SAVE_VERSION || env.sum === hashString(JSON.stringify(env.data));
+  } catch {
+    return false;
+  }
+}
 
 export function deserialize(text: string | null, world: World): GameState | null {
   if (!text) return null;
@@ -124,14 +149,31 @@ export function deserialize(text: string | null, world: World): GameState | null
   return migrated ? sanitize(migrated, world) : null;
 }
 
+/**
+ * Écrit la partie. L'ancienne sauvegarde ne devient la copie de secours que si elle est intacte
+ * (sinon une principale corrompue écraserait un secours valide). Si le stockage est plein,
+ * on sacrifie la copie de secours pour garantir l'écriture de la principale.
+ */
 export function saveGame(storage: StorageLike, s: GameState, now = Date.now()): boolean {
+  let text: string;
   try {
-    const previous = storage.getItem(SAVE_KEY);
-    if (previous) storage.setItem(BACKUP_KEY, previous);
-    storage.setItem(SAVE_KEY, serialize(s, now));
-    return true;
+    text = serialize(s, now);
   } catch {
     return false;
+  }
+  try {
+    const previous = storage.getItem(SAVE_KEY);
+    if (previous && previous !== text && isIntact(previous)) storage.setItem(BACKUP_KEY, previous);
+    storage.setItem(SAVE_KEY, text);
+    return true;
+  } catch {
+    try {
+      storage.removeItem(BACKUP_KEY);
+      storage.setItem(SAVE_KEY, text);
+      return true;
+    } catch {
+      return false;
+    }
   }
 }
 
@@ -145,9 +187,11 @@ export function loadGame(storage: StorageLike, world: World): { state: GameState
   };
   const primary = deserialize(read(SAVE_KEY), world);
   if (primary) return { state: primary, source: 'primary' };
-  const backup = deserialize(read(BACKUP_KEY), world);
+  const backupText = read(BACKUP_KEY);
+  const backup = deserialize(backupText, world);
   if (backup) return { state: backup, source: 'backup' };
-  return { state: newGame(world), source: 'new' };
+  const anything = read(SAVE_KEY) !== null || backupText !== null;
+  return { state: newGame(world), source: anything ? 'unreadable' : 'new' };
 }
 
 export function hasSave(storage: StorageLike): boolean {
@@ -178,4 +222,23 @@ export class MemoryStorage implements StorageLike {
   removeItem(k: string): void {
     this.map.delete(k);
   }
+}
+
+/**
+ * Choisit le stockage : `localStorage` s'il accepte une écriture d'essai, sinon une mémoire volatile
+ * (navigation privée, cookies bloqués, quota nul). `persistent` dit si la partie survivra au rechargement.
+ */
+export function pickStorage(get: () => StorageLike | null | undefined): { storage: StorageLike; persistent: boolean } {
+  try {
+    const st = get();
+    if (st) {
+      const k = '__kevlagon_test__';
+      st.setItem(k, '1');
+      st.removeItem(k);
+      return { storage: st, persistent: true };
+    }
+  } catch {
+    /* accès refusé : repli en mémoire */
+  }
+  return { storage: new MemoryStorage(), persistent: false };
 }
