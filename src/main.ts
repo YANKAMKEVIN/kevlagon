@@ -196,7 +196,7 @@ async function boot(): Promise<void> {
   window.addEventListener('pointerdown', () => sound.unlock(), { once: true });
 
   // Instantané lu par les tests e2e : un seul objet, mis à jour sur place (aucune allocation par image).
-  const snapshot = { ended: false, bottles: 0, species: 0, coins: 0, upgrades: { ...state.upgrades }, day: 1, mode: '', overlay: '' };
+  const snapshot = { ended: false, bottles: 0, species: 0, coins: 0, upgrades: { ...state.upgrades }, day: 1, hour: 0, mode: '', overlay: '', frames: 0 };
   (window as unknown as { __kevlagon: typeof snapshot }).__kevlagon = snapshot;
   const expose = (): void => {
     snapshot.ended = state.ended;
@@ -209,6 +209,8 @@ async function boot(): Promise<void> {
     snapshot.coins = state.coins;
     Object.assign(snapshot.upgrades, state.upgrades);
     snapshot.day = state.clock.day;
+    snapshot.hour = state.clock.hour;
+    snapshot.frames++;
     snapshot.mode = state.mode;
     snapshot.overlay = ov.name;
   };
