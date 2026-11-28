@@ -32,6 +32,20 @@ test.describe('mobile tactile', () => {
     expect(r.ratio).toBeCloseTo(2, 1);
   });
 
+  test('deux glissés au même endroit : le joystick invisible n’avale pas le second toucher', async ({ page }) => {
+    await page.goto('/?hour=9');
+    await page.getByRole('button', { name: /Lever l’ancre|Nouvelle partie/ }).tap();
+    await page.getByRole('button', { name: 'Hisser la voile' }).tap();
+    await expect(page.locator('.action')).toHaveText('Accoster');
+    const vp = page.viewportSize() ?? { width: 400, height: 800 };
+    const at = { x: vp.width / 2, y: vp.height / 2 };
+    await swipe(page, at, 30, 150);
+    // Au repos, le point touché doit retomber sur la mer (le canevas), pas sur le joystick caché.
+    expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.id, at)).toBe('scene');
+    await swipe(page, at, 30, 150);
+    await swipe(page, at, -30, 150);
+  });
+
   test('joystick au doigt puis pêche au gros bouton', async ({ page }) => {
     await page.goto('/?hour=9');
     await page.getByRole('button', { name: /Lever l’ancre|Nouvelle partie/ }).tap();
