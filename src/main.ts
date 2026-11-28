@@ -3,7 +3,7 @@ import { Bot } from './core/bot';
 import { daylight } from './core/clock';
 import { portCommand, step, type PortCommand } from './core/game';
 import { createRng } from './core/rng';
-import { clearSave, hasSave, loadGame, saveGame, type StorageLike } from './core/save';
+import { clearSave, loadGame, pickStorage, saveGame } from './core/save';
 import { newGame, type GameState } from './core/state';
 import type { GameEvent } from './core/types';
 import { generateWorld, ZONE_LABEL } from './core/world';
@@ -19,18 +19,6 @@ const params = new URLSearchParams(location.search);
 const BOT = params.has('bot');
 const SPEED = Math.max(1, Math.min(200, Number(params.get('speed')) || (BOT ? 20 : 1)));
 const STEP = 1 / 30;
-
-function storage(): StorageLike {
-  try {
-    const k = '__kevlagon_test__';
-    localStorage.setItem(k, '1');
-    localStorage.removeItem(k);
-    return localStorage;
-  } catch {
-    const mem = new Map<string, string>();
-    return { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => void mem.set(k, v), removeItem: (k) => void mem.delete(k) };
-  }
-}
 
 const LOST: Record<string, string> = {
   snapped: 'Crac ! La ligne a cassé. Relâche quand la tension rougit.',
@@ -48,8 +36,12 @@ async function boot(): Promise<void> {
   const world = generateWorld();
   const scene = new Scene(canvas, world);
   loading.remove();
-  const store = storage();
-  let state: GameState = loadGame(store, world).state;
+  const { storage: store, persistent } = pickStorage(() => window.localStorage);
+  const loaded = loadGame(store, world);
+  let state: GameState = loaded.state;
+  // « Continuer » n'est proposé que s'il y a vraiment une partie à reprendre.
+  let canContinue = loaded.source === 'primary' || loaded.source === 'backup';
+  let saveWarned = false;
   let rng = createRng(state.rngState);
   const sound = new Sound();
   const ov = new Overlay(ui);
@@ -59,7 +51,10 @@ async function boot(): Promise<void> {
   let pendingEnding = false;
 
   const save = (): void => {
-    if (playing) saveGame(store, state);
+    if (!playing) return;
+    if (saveGame(store, state) || saveWarned) return;
+    saveWarned = true;
+    ov.toast('Sauvegarde impossible : le stockage du navigateur est plein ou bloqué.');
   };
   const run = (c: PortCommand): void => handle(portCommand(state, c));
 
@@ -152,14 +147,22 @@ async function boot(): Promise<void> {
       applyHour();
     }
     playing = true;
+    canContinue = true;
     hud.root.hidden = false;
+    if (!persistent && !saveWarned) {
+      saveWarned = true;
+      ov.toast('Stockage indisponible : la partie ne sera pas conservée après fermeture.');
+    }
     if (fresh) {
       openIntro(ov, () => {
         ov.toast('Une bouteille dérive près du port. Suis la flèche verte !');
         save();
       });
     } else if (state.mode === 'port') {
-      openPort(ov, state, run, () => run({ type: 'leave' }));
+      openPort(ov, state, run, () => {
+        run({ type: 'leave' });
+        save();
+      });
     }
   }
 
@@ -167,7 +170,7 @@ async function boot(): Promise<void> {
     save();
     playing = false;
     hud.root.hidden = true;
-    openTitle(ov, hasSave(store), () => start(false), () => start(true));
+    openTitle(ov, canContinue, () => start(false), () => start(true));
   }
 
   const hourParam = params.get('hour');
@@ -183,22 +186,38 @@ async function boot(): Promise<void> {
     hud.root.hidden = false;
   } else {
     toTitle();
+    if (loaded.source === 'backup') ov.toast('Sauvegarde principale abîmée : reprise sur la copie de secours.');
+    if (loaded.source === 'unreadable') ov.toast('Sauvegarde illisible : une nouvelle partie commence.');
   }
 
   setInterval(save, 15000);
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      save();
-      sound.suspend();
-    } else sound.resume();
-  });
   window.addEventListener('pagehide', save);
   window.addEventListener('resize', () => scene.resize());
   window.addEventListener('pointerdown', () => sound.unlock(), { once: true });
 
+  // Instantané lu par les tests e2e : un seul objet, mis à jour sur place (aucune allocation par image).
+  const snapshot = { ended: false, bottles: 0, species: 0, coins: 0, upgrades: { ...state.upgrades }, day: 1, mode: '', overlay: '' };
+  (window as unknown as { __kevlagon: typeof snapshot }).__kevlagon = snapshot;
+  const expose = (): void => {
+    snapshot.ended = state.ended;
+    let bottles = 0;
+    for (const b of state.bottles) if (b) bottles++;
+    snapshot.bottles = bottles;
+    let species = 0;
+    for (const id in state.bestiary) if (id) species++;
+    snapshot.species = species;
+    snapshot.coins = state.coins;
+    Object.assign(snapshot.upgrades, state.upgrades);
+    snapshot.day = state.clock.day;
+    snapshot.mode = state.mode;
+    snapshot.overlay = ov.name;
+  };
+
   let last = performance.now();
   let acc = 0;
+  let rafId = 0;
   const frame = (now: number): void => {
+    rafId = 0;
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     controls.enabled = playing && !ov.open;
@@ -224,21 +243,22 @@ async function boot(): Promise<void> {
     scene.render(state, dt);
     if (playing) hud.update(state);
     expose();
-    requestAnimationFrame(frame);
+    rafId = requestAnimationFrame(frame);
   };
-  const expose = (): void => {
-    (window as unknown as { __kevlagon: unknown }).__kevlagon = {
-      ended: state.ended,
-      bottles: state.bottles.filter(Boolean).length,
-      species: Object.keys(state.bestiary).length,
-      coins: state.coins,
-      upgrades: { ...state.upgrades },
-      day: state.clock.day,
-      mode: state.mode,
-      overlay: ov.name,
-    };
-  };
-  requestAnimationFrame(frame);
+  // Onglet caché : on sauvegarde, on coupe le son et on arrête complètement la boucle.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      save();
+      sound.suspend();
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+    } else {
+      sound.resume();
+      last = performance.now();
+      if (!rafId) rafId = requestAnimationFrame(frame);
+    }
+  });
+  rafId = requestAnimationFrame(frame);
 }
 
 void boot();
