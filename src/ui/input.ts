@@ -14,6 +14,9 @@ export class Controls {
   private stick: { id: number; ox: number; oy: number; x: number; y: number } | null = null;
   private stickEl: HTMLDivElement;
   private knob: HTMLElement;
+  /** Entrée et vecteur réutilisés : lus 30 fois par seconde (×vitesse), sans allocation. */
+  private readonly input: Input = { steer: { x: 0, y: 0 }, held: false, pressed: false };
+  private readonly vec = { x: 0, y: 0 };
   onHotkey: (code: string) => void = () => {};
   enabled = true;
 
@@ -81,7 +84,10 @@ export class Controls {
   }
 
   private stickVector(): { x: number; y: number } {
-    if (!this.stick) return { x: 0, y: 0 };
+    const v = this.vec;
+    v.x = 0;
+    v.y = 0;
+    if (!this.stick) return v;
     // Souris : on vise le pointeur depuis le centre de l'écran (le bateau).
     const fromCenter = this.mouseMode && !this.stickEl.classList.contains('on');
     const ox = fromCenter ? window.innerWidth / 2 : this.stick.ox;
@@ -90,9 +96,11 @@ export class Controls {
     const dy = this.stick.y - oy;
     const len = Math.hypot(dx, dy);
     const max = fromCenter ? 140 : 50;
-    if (len < 6) return { x: 0, y: 0 };
+    if (len < 6) return v;
     const m = Math.min(1, len / max);
-    return { x: (dx / len) * m, y: (dy / len) * m };
+    v.x = (dx / len) * m;
+    v.y = (dy / len) * m;
+    return v;
   }
 
   press(): void {
@@ -105,11 +113,15 @@ export class Controls {
     this.actionDown = false;
   }
 
-  /** Lit l'entrée de la frame et consomme l'appui ponctuel. */
+  private has(codes: readonly string[]): boolean {
+    for (const c of codes) if (this.keys.has(c)) return true;
+    return false;
+  }
+
+  /** Lit l'entrée de la frame et consomme l'appui ponctuel. L'objet renvoyé est réutilisé à l'appel suivant. */
   read(): Input {
-    const has = (codes: string[]): boolean => codes.some((c) => this.keys.has(c));
-    let x = (has(KEYS_RIGHT) ? 1 : 0) - (has(KEYS_LEFT) ? 1 : 0);
-    let y = (has(KEYS_DOWN) ? 1 : 0) - (has(KEYS_UP) ? 1 : 0);
+    let x = (this.has(KEYS_RIGHT) ? 1 : 0) - (this.has(KEYS_LEFT) ? 1 : 0);
+    let y = (this.has(KEYS_DOWN) ? 1 : 0) - (this.has(KEYS_UP) ? 1 : 0);
     const len = Math.hypot(x, y);
     if (len > 0) {
       x /= len;
@@ -119,9 +131,13 @@ export class Controls {
       x = v.x;
       y = v.y;
     }
-    const input: Input = { steer: { x, y }, held: this.actionDown, pressed: this.actionPressed };
+    const input = this.input;
+    const on = this.enabled;
+    input.steer.x = on ? x : 0;
+    input.steer.y = on ? y : 0;
+    input.held = on && this.actionDown;
+    input.pressed = on && this.actionPressed;
     this.actionPressed = false;
-    if (!this.enabled) return { steer: { x: 0, y: 0 }, held: false, pressed: false };
     return input;
   }
 }

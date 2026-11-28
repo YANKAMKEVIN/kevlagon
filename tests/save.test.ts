@@ -3,7 +3,7 @@ import {
   BACKUP_KEY, clearSave, deserialize, hasSave, loadGame, MemoryStorage, migrate, sanitize, SAVE_KEY, SAVE_VERSION, saveGame, serialize, type StorageLike,
 } from '../src/core/save';
 import { newGame } from '../src/core/state';
-import { generateWorld, WORLD_PX } from '../src/core/world';
+import { generateWorld } from '../src/core/world';
 
 const w = generateWorld();
 
@@ -78,8 +78,8 @@ describe('sauvegarde', () => {
     expect(s.hold).toEqual([{ fishId: 'thon', sizeCm: 1000 }]);
     expect(Object.keys(s.bestiary)).toEqual(['thon']);
     expect(s.bestiary.thon).toEqual({ count: 1, bestCm: 0 });
-    expect(s.boat.x).toBe(0);
-    expect(s.boat.y).toBe(WORLD_PX);
+    // Coordonnées hors carte (donc sur la terre) : le bateau est ramené au quai au lieu d'y rester coincé.
+    expect(s.boat).toMatchObject({ x: newGame(w).boat.x, y: newGame(w).boat.y });
     expect(s.clock.day).toBe(1);
     expect(s.clock.hour).toBeLessThan(24);
     expect(s.mode).toBe('sail');
@@ -110,7 +110,7 @@ describe('sauvegarde', () => {
     st.setItem(SAVE_KEY, 'x');
     st.setItem(BACKUP_KEY, 'y');
     const r = loadGame(st, w);
-    expect(r.source).toBe('new');
+    expect(r.source).toBe('unreadable');
     expect(r.state.coins).toBe(0);
   });
   it('survit à un stockage qui lève des erreurs', () => {
