@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:cov": "vitest run --coverage",
     "e2e": "playwright test",
-    "ci": "npm run typecheck && npm run lint && npm run test:cov && npm run build"
+    "ci": "npm run typecheck && npm run lint && npm run test:cov && npm run build",
+    "ci:full": "npm run ci && npm run e2e -- --trace off"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",

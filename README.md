@@ -32,6 +32,8 @@ npm ci
 npm run dev        # serveur de développement
 npm run ci         # types + lint + tests unitaires avec couverture + build
 npm run e2e        # parcours complet automatisé dans Chromium (bureau et mobile)
+npm run ci:full    # tout ce qui précède, e2e compris
+PW_PORT=5321 npm run e2e   # autre port pour le serveur de test
 ```
 
 Le dépôt garde son nom technique `kevlagon` (et l'adresse du jeu ne change pas).
@@ -46,10 +48,14 @@ src/
   render/   rendu Canvas 2D : terrain pré-rendu, écume, caustiques, lumières nocturnes, sprites, poissons procéduraux
   ui/       interface DOM : HUD, port, bestiaire, journal, écrans, contrôles clavier/souris/tactile
   audio/    son procédural Web Audio
-tests/      tests unitaires Vitest (logique et parcours complet simulé)
-e2e/        tests Playwright de bout en bout (bureau + mobile)
+tests/      tests unitaires Vitest (logique, sauvegarde, parcours complet simulé, taille des fichiers)
+e2e/        tests Playwright de bout en bout (bureau + mobile : parcours, sauvegarde abîmée,
+            stockage interdit, onglet caché, joystick tactile, DPR plafonné)
 ```
 
 - Le cœur du jeu est une simulation déterministe (`step(state, world, input, dt, rng)`). Le même code sert au joueur, au pilote automatique et aux tests.
 - Le terrain est rendu une seule fois au chargement (eau, îles, deux bandes d’écume), puis seule une fenêtre visible est copiée à chaque image. Résolution plafonnée à 2×, lumières calculées en quart de résolution : fluide sur mobile.
+- Aucun fichier de `src`, `tests` ou `e2e` ne dépasse 400 lignes (test dédié + règle ESLint).
+- Sauvegarde : la copie de secours n'est jamais écrasée par une sauvegarde corrompue ; stockage plein, interdit ou illisible sont gérés et signalés au joueur.
+- La boucle de rendu s'arrête quand l'onglet est caché ; les entrées, lumières et repères réutilisent leurs objets (pas d'allocation par image).
 - La CI bloque le déploiement si les types, le lint, les tests unitaires (seuils de couverture) ou le parcours complet dans le navigateur échouent.
