@@ -6,6 +6,9 @@ const KEYS_LEFT = ['ArrowLeft', 'KeyA', 'KeyQ'];
 const KEYS_RIGHT = ['ArrowRight', 'KeyD'];
 const KEYS_ACTION = ['Space', 'KeyE', 'Enter'];
 
+const isFormControl = (t: EventTarget | null): boolean =>
+  t instanceof HTMLElement && (t.tagName === 'BUTTON' || t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA');
+
 /** Rassemble clavier, souris, joystick tactile et bouton d'action en une seule entrée abstraite. */
 export class Controls {
   private keys = new Set<string>();
@@ -28,6 +31,8 @@ export class Controls {
     root.append(this.stickEl);
 
     window.addEventListener('keydown', (e) => {
+      // Menu ouvert : sur un bouton ou une case, Espace et Entrée gardent leur rôle normal (accessibilité clavier).
+      if (!this.enabled && KEYS_ACTION.includes(e.code) && isFormControl(e.target)) return;
       if (e.repeat && KEYS_ACTION.includes(e.code)) return;
       if (KEYS_ACTION.includes(e.code)) {
         e.preventDefault();
