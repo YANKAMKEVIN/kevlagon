@@ -1,17 +1,23 @@
 import { daylight, goldenHour } from '../core/clock';
-import { lanternRadius } from '../core/economy';
 import { bottleVisible, nextBottle } from '../core/game';
 import { hash2 } from '../core/rng';
 import type { GameState } from '../core/state';
-import type { GameEvent } from '../core/types';
-import { isLandPx, TILE, tileCenter, type World } from '../core/world';
+import type { GameEvent, Vec2 } from '../core/types';
+import { isLandTile, TILE, tileCenter, type World } from '../core/world';
 import { Ambient } from './ambient';
-import { Lighting, type Light } from './lighting';
-import { drawMarkers, type Marker } from './markers';
+import { bobberPosition } from './bobber';
+import { drawFishingLine } from './fishingLine';
+import { Lighting } from './lighting';
+import { drawMarkers } from './markers';
+import { SceneLights } from './sceneLights';
+import { drawSky, makeCloudSprite } from './sky';
 import { drawBoat, drawBottle, drawLighthouse, drawPalm, drawPort } from './sprites';
 import { buildCaustics, buildTerrain, TEX_PER_TILE, type Terrain } from './terrain';
 
-export const CAST_DISTANCE = 70;
+export { CAST_DISTANCE } from './bobber';
+
+/** Vitesse et décalage des deux couches de caustiques (aplaties pour ne rien allouer). */
+const CAUSTIC_LAYERS = [9, 0, -6, 97] as const;
 
 /** Rendu Canvas 2D de la scène. Tout ce qui est statique est pré-rendu une seule fois. */
 export class Scene {
@@ -20,6 +26,10 @@ export class Scene {
   private readonly caustics: CanvasPattern | null;
   private readonly ambient: Ambient;
   private readonly lighting = new Lighting();
+  private readonly overlays: SceneLights;
+  private readonly cloud = makeCloudSprite();
+  private readonly causticMatrix = new DOMMatrix();
+  private readonly bob: Vec2 = { x: 0, y: 0 };
   private vignette: HTMLCanvasElement | null = null;
   private w = 0;
   private h = 0;
@@ -27,7 +37,8 @@ export class Scene {
   zoom = 1;
   camX = 0;
   camY = 0;
-  private t = 0;
+  /** Horloge d'animation (secondes). */
+  t = 0;
   private bitePulse = 0;
   private camReady = false;
 
@@ -41,6 +52,7 @@ export class Scene {
     this.terrain = buildTerrain(world);
     this.caustics = ctx.createPattern(buildCaustics(), 'repeat');
     this.ambient = new Ambient(world);
+    this.overlays = new SceneLights(world);
     this.resize();
   }
 
@@ -63,24 +75,9 @@ export class Scene {
     if (e.type === 'bottle') this.ambient.emit('ring', s.boat.x, s.boat.y, 10, 1.2);
   }
 
-  /** Position du bouchon, qui revient vers le bateau pendant le moulinet. */
-  bobber(s: GameState): { x: number; y: number } {
-    const f = s.fishing;
-    const d = f.phase === 'reeling' ? 18 + (CAST_DISTANCE - 18) * Math.min(1, f.distance) : CAST_DISTANCE;
-    const jitter = f.phase === 'reeling' ? Math.sin(this.t * 30) * f.tension * 3 : 0;
-    // On lance du côté où il y a de l'eau (tribord, sinon bâbord, sinon devant).
-    let side = s.boat.angle + Math.PI / 2;
-    for (const a of [Math.PI / 2, -Math.PI / 2, 0]) {
-      const ang = s.boat.angle + a;
-      if (!isLandPx(this.world, s.boat.x + Math.cos(ang) * CAST_DISTANCE, s.boat.y + Math.sin(ang) * CAST_DISTANCE)) {
-        side = ang;
-        break;
-      }
-    }
-    return {
-      x: s.boat.x + Math.cos(side) * d + Math.cos(s.boat.angle) * jitter,
-      y: s.boat.y + Math.sin(side) * d + Math.sin(s.boat.angle) * jitter,
-    };
+  /** Position du bouchon (objet réutilisé, valable jusqu'au prochain appel). */
+  bobber(s: GameState): Vec2 {
+    return bobberPosition(this.world, s.boat, s.fishing, this.t, this.bob);
   }
 
   render(s: GameState, dt: number): void {
@@ -122,10 +119,11 @@ export class Scene {
     this.layer(this.terrain.land);
     this.drawProps(s, vw, vh, night);
     this.drawBoatAndLine(s, night);
-    this.drawSky(night);
+    drawSky(ctx, this.ambient, this.cloud, this.camX, this.camY, this.t, night);
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const lights = this.collectLights(s, night);
+    const lineOut = s.mode === 'fish' && s.fishing.phase !== 'idle';
+    const lights = this.overlays.collectLights(s, this, night, lineOut ? this.bobber(s) : null);
     const g = goldenHour(s.clock.hour);
     if (g > 0) {
       ctx.fillStyle = `rgba(255,128,64,${g * 0.16})`;
@@ -133,22 +131,7 @@ export class Scene {
     }
     this.lighting.draw(ctx, night, lights, this.t);
     if (this.vignette) ctx.drawImage(this.vignette, 0, 0, this.w, this.h);
-    drawMarkers(ctx, this.markers(s), this.w, this.h, this.t);
-  }
-
-  private markers(s: GameState): Marker[] {
-    const out: Marker[] = [];
-    const scr = (p: { x: number; y: number }): { x: number; y: number } => {
-      const c = tileCenter(p);
-      return { x: (c.x - this.camX) * this.zoom, y: (c.y - this.camY) * this.zoom };
-    };
-    out.push({ ...scr(this.world.dock), label: '⚓', color: '#ffd479' });
-    const b = nextBottle(s);
-    const bp = this.world.bottles[b];
-    if (bp && bottleVisible(s, b) && Math.hypot(tileCenter(bp).x - s.boat.x, tileCenter(bp).y - s.boat.y) < 48 * TILE) {
-      out.push({ ...scr(bp), label: '✉', color: '#9ff0c8' });
-    }
-    return out;
+    drawMarkers(ctx, this.overlays.collectMarkers(s, this), this.w, this.h, this.t);
   }
 
   private layer(img: HTMLCanvasElement): void {
@@ -166,8 +149,17 @@ export class Scene {
     const { ctx } = this;
     ctx.save();
     ctx.globalAlpha = 0.5 * alpha;
-    for (const [sp, off] of [[9, 0], [-6, 97]] as const) {
-      const m = new DOMMatrix().translateSelf(this.t * sp + off, this.t * sp * 0.6 + off).scaleSelf(1.6);
+    for (let i = 0; i < CAUSTIC_LAYERS.length; i += 2) {
+      const sp = CAUSTIC_LAYERS[i] as number;
+      const off = CAUSTIC_LAYERS[i + 1] as number;
+      // Matrice réutilisée : translation puis échelle 1,6 (équivaut à translateSelf().scaleSelf()).
+      const m = this.causticMatrix;
+      m.a = 1.6;
+      m.b = 0;
+      m.c = 0;
+      m.d = 1.6;
+      m.e = this.t * sp + off;
+      m.f = this.t * sp * 0.6 + off;
       this.caustics.setTransform(m);
       ctx.fillStyle = this.caustics;
       ctx.fillRect(this.camX, this.camY, vw, vh);
@@ -202,7 +194,7 @@ export class Scene {
     for (let ty = y0 - 1; ty <= y0 + vh / TILE + 1; ty++) {
       for (let tx = x0 - 1; tx <= x0 + vw / TILE + 1; tx++) {
         const h = hash2(tx, ty, 5);
-        if (h > 0.16 || this.world.land[ty * this.world.size + tx]) continue;
+        if (h > 0.16 || isLandTile(this.world, tx, ty)) continue;
         const ph = Math.sin(this.t * (1 + h * 4) + h * 50);
         if (ph < 0.2) continue;
         const x = (tx + hash2(tx, ty, 9)) * TILE;
@@ -291,121 +283,7 @@ export class Scene {
     ctx.rotate(s.boat.angle + Math.sin(this.t * 2) * 0.03);
     drawBoat(ctx, s.upgrades.coque, s.upgrades.lanterne, night, this.t);
     ctx.restore();
-    const f = s.fishing;
-    if (s.mode !== 'fish' || f.phase === 'idle') return;
-    const bob = this.bobber(s);
-    const dip = f.phase === 'bite' ? 3 + Math.sin(this.t * 25) * 3 : Math.sin(this.t * 3) * 1.2;
-    const ra = Math.atan2(bob.y - s.boat.y, bob.x - s.boat.x);
-    const rod = { x: s.boat.x + Math.cos(ra) * 9, y: s.boat.y + Math.sin(ra) * 9 };
-    ctx.strokeStyle = f.phase === 'reeling' && f.tension > 0.75 ? 'rgba(255,120,90,0.95)' : 'rgba(255,255,255,0.85)';
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(rod.x, rod.y);
-    const sag = f.phase === 'reeling' ? (1 - f.tension) * 14 : 12;
-    ctx.quadraticCurveTo((rod.x + bob.x) / 2, (rod.y + bob.y) / 2 + sag, bob.x, bob.y + dip);
-    ctx.stroke();
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(bob.x, bob.y + dip, 4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#ff5a4a';
-    ctx.beginPath();
-    ctx.arc(bob.x, bob.y + dip, 4, Math.PI, Math.PI * 2);
-    ctx.fill();
-    if (f.phase === 'reeling') {
-      ctx.fillStyle = 'rgba(5,30,50,0.35)';
-      ctx.beginPath();
-      ctx.ellipse(bob.x + Math.sin(this.t * 7) * 6, bob.y + 8, 14, 5, Math.sin(this.t * 3), 0, Math.PI * 2);
-      ctx.fill();
-    }
-    if (f.phase === 'bite' || this.bitePulse > 0) {
-      const sc = 1 + this.bitePulse * 0.5;
-      ctx.save();
-      ctx.translate(bob.x, bob.y - 26);
-      ctx.scale(sc, sc);
-      ctx.fillStyle = '#ffd479';
-      ctx.strokeStyle = '#3a2410';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(0, 0, 11, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#3a2410';
-      ctx.font = 'bold 16px Nunito, system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('!', 0, 1);
-      ctx.restore();
-    }
-  }
-
-  private drawSky(night: number): void {
-    const { ctx } = this;
-    if (night < 0.7) {
-      for (const b of this.ambient.birds) {
-        const flap = Math.sin(b.phase * 9) * 5;
-        ctx.strokeStyle = `rgba(0,30,50,${0.15 * (1 - night)})`;
-        ctx.lineWidth = 2;
-        this.wing(b.x + 30, b.y + 40, b.a, flap);
-        ctx.strokeStyle = `rgba(255,255,255,${0.95 * (1 - night)})`;
-        this.wing(b.x, b.y, b.a, flap);
-      }
-      // Ombres de nuages : grandes taches douces qui dérivent.
-      const cx = Math.floor(this.camX / 600);
-      const cy = Math.floor(this.camY / 600);
-      for (let gy = cy - 1; gy <= cy + 2; gy++) {
-        for (let gx = cx - 1; gx <= cx + 3; gx++) {
-          if (hash2(gx, gy, 31) > 0.45) continue;
-          const x = gx * 600 + hash2(gx, gy, 32) * 300 + ((this.t * 8) % 600);
-          const y = gy * 600 + hash2(gx, gy, 33) * 300;
-          const g = ctx.createRadialGradient(x, y, 0, x, y, 220);
-          g.addColorStop(0, `rgba(0,30,60,${0.1 * (1 - night)})`);
-          g.addColorStop(1, 'rgba(0,30,60,0)');
-          ctx.fillStyle = g;
-          ctx.fillRect(x - 220, y - 220, 440, 440);
-        }
-      }
-    }
-  }
-
-  private wing(x: number, y: number, a: number, flap: number): void {
-    const { ctx } = this;
-    const px = Math.cos(a + Math.PI / 2);
-    const py = Math.sin(a + Math.PI / 2);
-    ctx.beginPath();
-    ctx.moveTo(x - px * 9 - Math.cos(a) * 3, y - py * 9 - Math.sin(a) * 3 + flap * 0.3);
-    ctx.quadraticCurveTo(x - px * 4, y - py * 4 - flap, x, y);
-    ctx.quadraticCurveTo(x + px * 4, y + py * 4 - flap, x + px * 9 - Math.cos(a) * 3, y + py * 9 - Math.sin(a) * 3 + flap * 0.3);
-    ctx.stroke();
-  }
-
-  private collectLights(s: GameState, night: number): Light[] {
-    if (night <= 0.02) return [];
-    const toScreen = (x: number, y: number): { x: number; y: number } => ({ x: (x - this.camX) * this.zoom, y: (y - this.camY) * this.zoom });
-    const lights: Light[] = [];
-    const boat = toScreen(s.boat.x, s.boat.y);
-    lights.push({ ...boat, r: lanternRadius(s.upgrades.lanterne) * this.zoom * (1 + Math.sin(this.t * 5) * 0.02), color: '255,200,120', strength: 1 });
-    const port = toScreen(tileCenter(this.world.port).x, tileCenter(this.world.port).y + 10);
-    lights.push({ ...port, r: 120 * this.zoom, color: '255,190,110', strength: 0.9 });
-    const b = nextBottle(s);
-    const bp = this.world.bottles[b];
-    if (bp && bottleVisible(s, b)) {
-      const c = tileCenter(bp);
-      lights.push({ ...toScreen(c.x, c.y), r: 60 * this.zoom, color: '140,255,200', strength: 0.9 });
-    }
-    if (b === -1 && !s.ended) {
-      const c = tileCenter(this.world.legendSpot);
-      lights.push({ ...toScreen(c.x, c.y), r: 150 * this.zoom, color: '150,235,255', strength: 0.8 });
-    }
-    if (s.ended) {
-      const lh = tileCenter(this.world.lighthouse);
-      lights.push({ ...toScreen(lh.x, lh.y - 54), r: 220 * this.zoom, color: '255,236,170', strength: 1, beam: this.t * 0.8 });
-    }
-    if (s.mode === 'fish' && s.fishing.phase !== 'idle') {
-      const bob = this.bobber(s);
-      lights.push({ ...toScreen(bob.x, bob.y), r: 26 * this.zoom, color: '255,230,200', strength: 0.5 });
-    }
-    return lights;
+    if (s.mode === 'fish' && s.fishing.phase !== 'idle') drawFishingLine(ctx, s, this.bobber(s), this.t, this.bitePulse);
   }
 }
 
