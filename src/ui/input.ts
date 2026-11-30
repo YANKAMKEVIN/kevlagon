@@ -20,6 +20,8 @@ export class Controls {
   /** Entrée et vecteur réutilisés : lus 30 fois par seconde (×vitesse), sans allocation. */
   private readonly input: Input = { steer: { x: 0, y: 0 }, held: false, pressed: false };
   private readonly vec = { x: 0, y: 0 };
+  /** Direction donnée par la manette (stick ou croix), mise à jour à chaque image. */
+  private readonly pad = { x: 0, y: 0 };
   onHotkey: (code: string) => void = () => {};
   enabled = true;
 
@@ -118,6 +120,12 @@ export class Controls {
     this.actionDown = false;
   }
 
+  /** Direction de la manette ; le clavier garde la priorité, puis la manette, puis le doigt ou la souris. */
+  steer(x: number, y: number): void {
+    this.pad.x = x;
+    this.pad.y = y;
+  }
+
   private has(codes: readonly string[]): boolean {
     for (const c of codes) if (this.keys.has(c)) return true;
     return false;
@@ -131,6 +139,9 @@ export class Controls {
     if (len > 0) {
       x /= len;
       y /= len;
+    } else if (this.pad.x !== 0 || this.pad.y !== 0) {
+      x = this.pad.x;
+      y = this.pad.y;
     } else {
       const v = this.stickVector();
       x = v.x;

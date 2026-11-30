@@ -20,12 +20,19 @@ Le phare de l’île Brume s’est éteint et son gardien, Élio, a disparu en l
 
 ## Commandes
 
-| | Ordinateur | Mobile |
-|---|---|---|
-| Naviguer | Flèches, ZQSD ou WASD, ou clic maintenu | Glisser n’importe où (joystick) |
-| Agir / mouliner | Espace (maintenir pour mouliner) | Gros bouton doré |
-| Bestiaire, journal, son, pause | B, J, M, Échap | Boutons en haut à droite |
-| Menus | Tab (reste dans la fenêtre ouverte), Entrée, flèches, Échap | Toucher |
+| | Ordinateur | Mobile | Manette |
+|---|---|---|---|
+| Naviguer | Flèches, ZQSD ou WASD, ou clic maintenu | Glisser n’importe où (joystick) | Stick gauche ou croix |
+| Agir / mouliner | Espace (maintenir pour mouliner) | Gros bouton doré | A (maintenir pour mouliner) |
+| Bestiaire, journal, son, pause | B, J, M, Échap | Boutons en haut à droite | Y, X, —, Start |
+| Menus | Tab (reste dans la fenêtre ouverte), Entrée, flèches, Échap | Toucher | Croix ou stick, A valide, B revient, Start reprend |
+
+Avec la manette, la fenêtre qui s’ouvre met son bouton principal en avant (contour doré) ; un bouton encore tenu en changeant d’écran n’agit qu’après avoir été relâché.
+
+## À décider par Kevin
+
+- **Sardines au large** : sans la bonne canne, toutes les prises du grand large et des abysses sont des sardines. Voulu ou pas ?
+- **Commandes de la manette à l’écran** : l’écran titre et la pause ne parlent que du clavier et du tactile. Ajouter une ligne « Manette : stick, A, Start » (texte du jeu, donc à valider).
 
 ## Développement
 
@@ -64,11 +71,12 @@ La CI (`.github/workflows/android.yml`) construit l’APK, le fait jouer au doig
 src/
   core/     logique pure et déterministe, sans DOM : monde, pêche, économie, histoire, sauvegarde, pilote automatique
   render/   rendu Canvas 2D : terrain pré-rendu, écume, caustiques, lumières nocturnes, sprites, poissons procéduraux
-  ui/       interface DOM : HUD, port, bestiaire, journal, écrans, contrôles clavier/souris/tactile
+  ui/       interface DOM : HUD, port, bestiaire, journal, écrans, contrôles clavier/souris/tactile/manette
   audio/    son procédural Web Audio
 tests/      tests unitaires Vitest (logique, sauvegarde, parcours complet simulé, taille des fichiers)
 e2e/        tests Playwright de bout en bout (bureau + mobile : parcours, sauvegarde abîmée,
-            stockage interdit, onglet caché, joystick tactile, DPR plafonné, réglages)
+            stockage interdit, onglet caché, joystick tactile, DPR plafonné, réglages,
+            manette simulée, focus clavier, petits téléphones de 320 px)
 tools/      captures de référence (captures.mjs)
 ```
 

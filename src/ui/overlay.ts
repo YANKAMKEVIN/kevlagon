@@ -17,7 +17,7 @@ export class Overlay {
     window.addEventListener('keydown', (e) => {
       if (e.code === 'Escape' && this.current?.dataset.closable === '1') {
         e.stopImmediatePropagation();
-        this.close();
+        this.dismiss();
       }
     });
     // Tab reste dans la fenêtre ouverte : sinon le focus filait vers les boutons du jeu, derrière.
@@ -37,7 +37,7 @@ export class Overlay {
   }
 
   /** Éléments atteignables au clavier dans la fenêtre ouverte (un seul bouton radio par groupe compte peu : seuls les bords servent). */
-  private focusables(): HTMLElement[] {
+  focusables(): HTMLElement[] {
     if (!this.current) return [];
     const all = this.current.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])');
     const out: HTMLElement[] = [];
@@ -51,6 +51,16 @@ export class Overlay {
 
   get name(): string {
     return this.current?.dataset.name ?? '';
+  }
+
+  /** Fenêtre ouverte (pour reconnaître un changement d'écran). */
+  get node(): HTMLElement | null {
+    return this.current;
+  }
+
+  /** Comme Échap : referme la fenêtre si elle se referme d'habitude (pas l'écran titre ni l'histoire). */
+  dismiss(): void {
+    if (this.current?.dataset.closable === '1') this.close();
   }
 
   /** Fenêtre de panneau classique avec bouton de fermeture. */
