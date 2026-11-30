@@ -117,5 +117,20 @@ await run('Mobile', devices['Pixel 7'], async (page) => {
   await shoot(page, '11-mobile-mer');
 });
 
+const { defaultBrowserType: _b, ...landscape } = devices['Pixel 7 landscape'];
+await run('Mobile couché', landscape, async (page) => {
+  await page.goto(BASE);
+  await page.getByRole('heading', { name: 'La Veilleuse' }).waitFor();
+  await page.waitForTimeout(800);
+  await shoot(page, '12-mobile-couche-titre');
+  await page.getByRole('button', { name: /Lever l’ancre|Nouvelle partie/ }).click();
+  await page.getByRole('button', { name: 'Hisser la voile' }).click();
+  await page.waitForTimeout(1200);
+  await page.locator('.action').click();
+  await page.getByRole('heading', { name: 'Port de Lagon-Clair' }).waitFor();
+  await page.waitForTimeout(400);
+  await shoot(page, '13-mobile-couche-port');
+});
+
 stop();
 console.log(`Captures écrites dans ${OUT}/`);

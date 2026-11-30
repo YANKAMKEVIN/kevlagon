@@ -62,9 +62,11 @@ export function openSettings(ov: Overlay, current: Settings, onChange: (s: Setti
     s.motion = v;
     apply();
   });
-  const row = el('div', 'row');
-  row.style.marginTop = '16px';
-  row.append(button('Retour', 'btn primary', () => ov.close()));
+  const grid = el('div', 'settings-grid');
+  grid.append(quality, motion);
+  // Pied collant : « Retour » reste à l'écran même quand la fenêtre défile (petit écran, paysage).
+  const foot = el('div', 'row panel-foot');
+  foot.append(button('Retour', 'btn primary', () => ov.close()));
   refresh();
-  ov.panel('settings', [head, quality, motion, info, row], onBack);
+  ov.panel('settings', [head, grid, info, foot], onBack).classList.add('wide');
 }

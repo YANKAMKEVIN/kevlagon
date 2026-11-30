@@ -32,7 +32,7 @@ export function openPort(ov: Overlay, s: GameState, run: (c: PortCommand) => voi
       refresh();
     }));
     const night = isNight(s.clock.hour);
-    const actions = el('div', 'row');
+    const actions = el('div', 'row panel-foot');
     actions.append(
       button(night ? 'Dormir jusqu’au matin' : 'Attendre la nuit', 'btn', () => {
         run(night ? { type: 'sleep' } : { type: 'waitNight' });
@@ -98,9 +98,9 @@ function openFishDetail(ov: Overlay, s: GameState, f: FishSpecies): void {
   box.append(el('p', '', `<i>« ${esc(f.lore)} »</i>`));
   box.append(el('p', 'sub', `${ZONE_LABEL[f.zone]} · ${f.time === 'toujours' ? 'jour et nuit' : f.time} · ${fmtSize(f.sizeCm[0])} à ${fmtSize(f.sizeCm[1])}`));
   if (e) box.append(el('p', '', `Record : <b>${fmtSize(e.bestCm)}</b> · pêché ${e.count} fois`));
-  const back = button('Retour au bestiaire', 'btn primary', () => openBestiary(ov, s));
-  box.append(back);
-  ov.panel('fish', [box]);
+  const foot = el('div', 'row panel-foot center');
+  foot.append(button('Retour au bestiaire', 'btn primary', () => openBestiary(ov, s)));
+  ov.panel('fish', [box, foot]);
 }
 
 export function letterNode(index: number): HTMLElement {
@@ -126,8 +126,7 @@ export function openLetter(ov: Overlay, index: number, onClose: () => void): voi
   const l = LETTERS[index];
   const hint = el('div', 'hint', `<b>Piste :</b> ${esc(l?.hint ?? '')}`);
   const ok = button('Ranger dans le journal', 'btn primary', () => ov.close());
-  const row = el('div', 'row');
-  row.style.marginTop = '14px';
+  const row = el('div', 'row panel-foot');
   row.append(ok);
   ov.panel('letter', [banner('phare'), head, letterNode(index), hint, row], onClose);
 }

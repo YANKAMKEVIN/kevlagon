@@ -123,7 +123,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 @keyframes toast { 0% { opacity: 0; transform: translateY(-8px); } 8%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 
 /* Écran titre */
-.title { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; background: radial-gradient(ellipse at 50% 40%, rgba(6,26,51,0.1), rgba(6,26,51,0.75)); }
+.title { position: absolute; inset: 0; display: flex; flex-direction: column; overflow-y: auto; touch-action: pan-y; text-align: center; padding: 24px; background: radial-gradient(ellipse at 50% 40%, rgba(6,26,51,0.1), rgba(6,26,51,0.75)); }
 .logo { margin: 0; font-family: var(--title); font-weight: 800; font-size: clamp(54px, 13vw, 120px); line-height: 0.9; letter-spacing: -0.02em; background: linear-gradient(180deg, #fff7e6 10%, var(--gold) 55%, var(--coral)); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 6px 0 rgba(6,26,51,0.6)) drop-shadow(0 18px 30px rgba(0,0,0,0.4)); }
 .tagline { font-size: clamp(15px, 3.6vw, 19px); color: var(--ink); margin: 12px 0 30px; text-shadow: 0 2px 10px rgba(0,0,0,0.6); }
 .menu { display: grid; gap: 12px; width: min(300px, 80vw); margin: 0 auto; }
@@ -168,6 +168,29 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .choice span { display: grid; gap: 2px; }
 .choice small { opacity: 0.8; font-size: 13px; }
 .settings-status { margin-top: 12px; }
+/* Deux colonnes dès qu'il y a la place : tout tient en 1280×720 sans défiler. */
+.panel.wide { width: min(880px, 100%); }
+.settings-grid { display: grid; gap: 0 14px; }
+@media (min-width: 760px) { .settings-grid { grid-template-columns: 1fr 1fr; } }
+.panel-foot { position: sticky; bottom: -22px; z-index: 1; margin: 12px -22px -22px; padding: 12px 22px 22px; background: linear-gradient(180deg, transparent, var(--panel-solid) 30%); border-radius: 0 0 24px 24px; }
+.panel-foot.center { justify-content: center; }
+/* Tab vers un bouton du bas : le navigateur le fait défiler au-dessus du pied collant, pas dessous. */
+.panel:has(> .panel-foot) { scroll-padding-bottom: 96px; }
+/* Les marges automatiques centrent sans jamais rogner le haut : sur un téléphone couché, l'écran défile. */
+.title > div { margin: auto 0; width: 100%; }
+@media (max-height: 500px) {
+  .title { padding: 14px 24px; }
+  .logo { font-size: clamp(44px, 14vh, 80px); }
+  .tagline { margin: 6px 0 14px; }
+  .menu { gap: 8px; }
+  .menu .btn { padding: 11px; }
+  .credit { margin-top: 12px; }
+  .story { font-size: 17px; line-height: 1.4; margin-bottom: 14px; }
+  .story p { margin-bottom: 6px; }
+  .banner { height: max(72px, 22vh); }
+  .panel { max-height: 92vh; }
+}
+@media (max-width: 560px) { .panel-foot { bottom: -18px; margin: 12px -18px -18px; padding: 12px 18px 18px; } }
 /* Mouvements réduits forcés depuis les réglages (ou hérités du système, voir display.ts). */
 html.calm *, html.calm *::before, html.calm *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
 html.calm .story p { animation-delay: 0s !important; }

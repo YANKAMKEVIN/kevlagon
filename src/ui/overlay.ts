@@ -5,15 +5,44 @@ export class Overlay {
   private current: HTMLElement | null = null;
   private onClose: (() => void) | null = null;
   private toasts = el('div', 'toasts');
+  /** Instant du dernier appui (doigt, souris, stylet) et de la dernière ouverture de fenêtre. */
+  private lastPointerDown = -Infinity;
+  private openedAt = 0;
 
   constructor(private readonly root: HTMLElement) {
     root.append(this.toasts);
+    window.addEventListener('pointerdown', (e) => {
+      this.lastPointerDown = e.timeStamp;
+    }, true);
     window.addEventListener('keydown', (e) => {
       if (e.code === 'Escape' && this.current?.dataset.closable === '1') {
         e.stopImmediatePropagation();
         this.close();
       }
     });
+    // Tab reste dans la fenêtre ouverte : sinon le focus filait vers les boutons du jeu, derrière.
+    window.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab' || !this.current) return;
+      const items = this.focusables();
+      if (!items.length) return;
+      const first = items[0] as HTMLElement;
+      const last = items[items.length - 1] as HTMLElement;
+      const active = document.activeElement;
+      const inside = active instanceof Node && this.current.contains(active);
+      if (!inside || (e.shiftKey ? active === first || !items.includes(active as HTMLElement) : active === last)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      }
+    });
+  }
+
+  /** Éléments atteignables au clavier dans la fenêtre ouverte (un seul bouton radio par groupe compte peu : seuls les bords servent). */
+  private focusables(): HTMLElement[] {
+    if (!this.current) return [];
+    const all = this.current.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])');
+    const out: HTMLElement[] = [];
+    for (const n of all) if (n.offsetParent !== null || n === document.activeElement) out.push(n);
+    return out;
   }
 
   get open(): boolean {
@@ -48,6 +77,17 @@ export class Overlay {
     this.close(true);
     node.dataset.name = name;
     node.dataset.closable = closable ? '1' : '0';
+    // Clic fantôme : un tapotement bref sur « Accoster » ouvre le port avant que le navigateur
+    // n'envoie le clic du même doigt, qui tombait alors sur la fenêtre neuve (« Reprendre la mer »,
+    // fond qui ferme…). Un clic dont l'appui a commencé avant l'ouverture est ignoré ;
+    // le clavier (detail = 0) n'est pas concerné.
+    this.openedAt = performance.now();
+    node.addEventListener('click', (e) => {
+      if (e.detail > 0 && this.lastPointerDown < this.openedAt) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
+    }, true);
     this.current = node;
     this.onClose = onClose ?? null;
     this.root.append(node);

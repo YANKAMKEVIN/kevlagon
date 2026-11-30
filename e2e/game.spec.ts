@@ -83,3 +83,60 @@ test('parcours complet : le pilote automatique termine l’histoire dans le navi
   expect(s.upgrades).toEqual({ coque: 2, canne: 3, cale: 2, lanterne: 2 });
   expect(errors).toEqual([]);
 });
+
+test('clic fantôme : le clic d’un appui commencé avant l’ouverture du port ne le referme pas', async ({ page }) => {
+  await newGame(page);
+  // Rejoue exactement le tapotement bref au doigt : appui sur « Accoster », le port s'ouvre,
+  // puis le navigateur livre le clic du même doigt à l'endroit où se trouve maintenant la fenêtre.
+  const at = await page.locator('.action').evaluate((b) => {
+    const r = b.getBoundingClientRect();
+    b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 7, pointerType: 'touch', clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 }));
+    b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 7, pointerType: 'touch' }));
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+  });
+  await expect.poll(async () => (await snap(page)).overlay).toBe('port');
+  await page.evaluate(({ x, y }) => {
+    const target = document.elementFromPoint(x, y);
+    target?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, clientX: x, clientY: y }));
+  }, at);
+  await page.waitForTimeout(300);
+  expect((await snap(page)).overlay).toBe('port');
+  expect((await snap(page)).mode).toBe('port');
+  // Un vrai clic, commencé après l'ouverture, marche normalement.
+  await page.getByRole('button', { name: 'Reprendre la mer' }).click();
+  await expect.poll(async () => (await snap(page)).mode).toBe('sail');
+});
+
+test('au clavier, Entrée sur un bouton de fenêtre fraîchement ouverte fonctionne toujours', async ({ page }) => {
+  await newGame(page);
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('heading', { name: 'Port de Lagon-Clair' })).toBeVisible();
+  await page.getByRole('button', { name: 'Reprendre la mer' }).focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await snap(page)).mode).toBe('sail');
+});
+
+test('au clavier, Tab reste dans la fenêtre ouverte (port, pause) et boucle dans les deux sens', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'parcours clavier : bureau seulement');
+  await newGame(page);
+  const inside = (name: string): Promise<boolean> => page.evaluate((n) => !!document.activeElement?.closest(`[data-name="${n}"]`), name);
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('heading', { name: 'Port de Lagon-Clair' })).toBeVisible();
+  for (let i = 0; i < 8; i++) {
+    await page.keyboard.press('Tab');
+    expect(await inside('port'), `Tab n° ${i + 1}`).toBe(true);
+  }
+  await page.getByRole('button', { name: 'Fermer' }).focus();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.getByRole('button', { name: 'Reprendre la mer' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Fermer' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect.poll(async () => (await snap(page)).mode).toBe('sail');
+  await page.keyboard.press('Escape');
+  await expect.poll(async () => (await snap(page)).overlay).toBe('pause');
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press('Shift+Tab');
+    expect(await inside('pause'), `Maj+Tab n° ${i + 1}`).toBe(true);
+  }
+});
