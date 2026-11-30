@@ -123,3 +123,44 @@ test.describe('téléphone couché', () => {
     expect(await fullyInView(page.getByRole('button', { name: 'Reprendre la mer' }))).toBe(true);
   });
 });
+
+test.describe('petits téléphones debout', () => {
+  test.beforeEach(({}, info) => test.skip(info.project.name !== 'mobile', 'tailles de téléphone'));
+
+  for (const size of [{ width: 320, height: 568 }, { width: 360, height: 640 }, { width: 412, height: 915 }]) {
+    test(`${size.width}×${size.height} : les quatre boutons du haut à l’écran, au moins 44 px, sans chevauchement`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await startGame(page);
+      const tools = page.locator('.hud .icon-btn');
+      await expect(tools).toHaveCount(4);
+      const boxes = [];
+      for (const b of await tools.all()) {
+        const name = (await b.getAttribute('aria-label')) ?? '';
+        expect(await fullyInView(b), name).toBe(true);
+        const r = await b.boundingBox();
+        expect(r && r.width >= 44 && r.height >= 44, name).toBe(true);
+        if (r) boxes.push(r);
+      }
+      // Ni entre eux, ni avec les pastilles (pièces, heure, cale).
+      for (const c of await page.locator('.hud .chip').all()) if (await c.isVisible()) boxes.push((await c.boundingBox())!);
+      for (let i = 0; i < boxes.length; i++) {
+        for (let j = i + 1; j < boxes.length; j++) {
+          const a = boxes[i]!;
+          const b = boxes[j]!;
+          const apart = a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
+          expect(apart, `éléments ${i} et ${j}`).toBe(true);
+        }
+      }
+      // La pause s'ouvre bien au doigt, et le bouton de fermeture du port fait 44 px.
+      await page.getByRole('button', { name: 'Pause (Échap)' }).tap();
+      await expect(page.getByRole('heading', { name: 'Pause' })).toBeVisible();
+      await page.getByRole('button', { name: 'Reprendre' }).tap();
+      await page.locator('.action').tap();
+      const close = page.getByRole('button', { name: 'Fermer' });
+      await expect(close).toBeVisible();
+      await settled(page);
+      const r = await close.boundingBox();
+      expect(r && r.width >= 44 && r.height >= 44).toBe(true);
+    });
+  }
+});

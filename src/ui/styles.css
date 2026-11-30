@@ -79,7 +79,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .btn.primary { background: var(--gold); color: #3a2410; border-color: transparent; box-shadow: 0 4px 0 #b07c2a; }
 .btn.primary:active { transform: translateY(3px); box-shadow: 0 1px 0 #b07c2a; }
 .btn:disabled { opacity: 0.4; cursor: default; }
-.close { position: sticky; top: 0; float: right; width: 38px; height: 38px; border-radius: 12px; background: rgba(255,255,255,0.1); font-size: 20px; }
+.close { position: sticky; top: 0; float: right; width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.1); font-size: 20px; }
 
 .upgrades { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 14px 0; }
 .upg { padding: 14px; border-radius: 16px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); display: grid; gap: 6px; }
@@ -140,7 +140,6 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
   .chip { padding: 6px 10px; font-size: 13px; }
   .chip.zone { display: none; }
   .chips { flex-direction: column; align-items: flex-start; }
-  .icon-btn { width: 40px; height: 40px; }
   .toasts { top: calc(132px + var(--safe-t)); }
   .panel { padding: 18px; border-radius: 20px; }
   .reel { left: 16px; transform: none; width: calc(100vw - 130px); bottom: calc(30px + var(--safe-b)); }
@@ -165,6 +164,8 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .choice:has(input:checked) { background: rgba(255,212,121,0.14); }
 .choice input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--gold); flex: none; }
 .choice input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+/* Manette : aucun événement clavier, le navigateur ne montrerait pas le focus ; on le montre nous-mêmes. */
+html.pad button:focus, html.pad .choice input:focus { outline: 3px solid var(--gold); outline-offset: 2px; }
 .choice span { display: grid; gap: 2px; }
 .choice small { opacity: 0.8; font-size: 13px; }
 .settings-status { margin-top: 12px; }
@@ -190,6 +191,8 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
   .banner { height: max(72px, 22vh); }
   .panel { max-height: 92vh; }
 }
+/* Très petit téléphone (320 px) : les quatre boutons en carré, sinon « Pause » sortait de l'écran. */
+@media (max-width: 380px) { .tools { display: grid; grid-template-columns: repeat(2, 44px); } }
 @media (max-width: 560px) { .panel-foot { bottom: -18px; margin: 12px -18px -18px; padding: 12px 18px 18px; } }
 /* Mouvements réduits forcés depuis les réglages (ou hérités du système, voir display.ts). */
 html.calm *, html.calm *::before, html.calm *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
