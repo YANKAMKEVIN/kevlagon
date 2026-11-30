@@ -16,6 +16,7 @@ import { Scene } from './render/scene';
 import { el } from './ui/dom';
 import { Hud } from './ui/hud';
 import { Display } from './ui/display';
+import { Gamepads } from './ui/gamepad';
 import { Controls } from './ui/input';
 import { Overlay } from './ui/overlay';
 import { openBestiary, openJournal, openLetter, openPort } from './ui/panels';
@@ -66,13 +67,18 @@ async function boot(): Promise<void> {
   };
   const run = (c: PortCommand): void => handle(portCommand(state, c));
 
+  const bestiary = (): void => {
+    if (!ov.open) openBestiary(ov, state);
+  };
+  // Bouton, touche J ou manette : ouvrir le journal efface toujours la pastille « nouvelle lettre ».
+  const journal = (): void => {
+    if (ov.open) return;
+    hud.setJournalDot(false);
+    openJournal(ov, state, world);
+  };
   const hud = new Hud(world, {
-    bestiary: () => !ov.open && openBestiary(ov, state),
-    journal: () => {
-      if (ov.open) return;
-      hud.setJournalDot(false);
-      openJournal(ov, state, world);
-    },
+    bestiary,
+    journal,
     sound: () => sound.toggle(),
     pause: () => !ov.open && pause(),
     actionDown: () => {
@@ -87,11 +93,31 @@ async function boot(): Promise<void> {
   controls.onHotkey = (code) => {
     sound.unlock();
     if (!playing) return;
-    if (code === 'KeyB' && !ov.open) openBestiary(ov, state);
-    if (code === 'KeyJ' && !ov.open) openJournal(ov, state, world);
+    if (code === 'KeyB') bestiary();
+    if (code === 'KeyJ') journal();
     if (code === 'KeyM') sound.toggle();
     if (code === 'Escape' && !ov.open) pause();
   };
+
+  const pads = new Gamepads({
+    menuOpen: () => ov.open,
+    menuNode: () => ov.node,
+    focusables: () => ov.focusables(),
+    back: () => ov.dismiss(),
+    start: () => {
+      sound.unlock();
+      if (ov.name === 'pause') ov.close();
+      else if (playing && !ov.open) pause();
+    },
+    bestiary,
+    journal,
+    steer: (x, y) => controls.steer(x, y),
+    actionDown: () => {
+      sound.unlock();
+      controls.press();
+    },
+    actionUp: () => controls.release(),
+  });
 
   // Réglages : depuis la pause ou l'écran titre, avec retour à l'écran d'origine.
   function settings(back: () => void): void {
@@ -214,7 +240,7 @@ async function boot(): Promise<void> {
   window.addEventListener('pointerdown', () => sound.unlock(), { once: true });
 
   // Instantané lu par les tests e2e : un seul objet, mis à jour sur place (aucune allocation par image).
-  const snapshot = { quality: '', calm: false, dpr: 1, ended: false, bottles: 0, species: 0, coins: 0, upgrades: { ...state.upgrades }, day: 1, hour: 0, mode: '', overlay: '', playing: false, frames: 0 };
+  const snapshot = { quality: '', calm: false, dpr: 1, ended: false, bottles: 0, species: 0, coins: 0, upgrades: { ...state.upgrades }, day: 1, hour: 0, mode: '', overlay: '', playing: false, frames: 0, x: 0, y: 0 };
   (window as unknown as { __kevlagon: typeof snapshot }).__kevlagon = snapshot;
   const expose = (): void => {
     snapshot.ended = state.ended;
@@ -229,6 +255,8 @@ async function boot(): Promise<void> {
     snapshot.day = state.clock.day;
     snapshot.hour = state.clock.hour;
     snapshot.frames++;
+    snapshot.x = state.boat.x;
+    snapshot.y = state.boat.y;
     snapshot.mode = state.mode;
     snapshot.overlay = ov.name;
     snapshot.playing = playing;
@@ -244,6 +272,7 @@ async function boot(): Promise<void> {
     rafId = 0;
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
+    pads.poll(now / 1000);
     controls.enabled = playing && !ov.open;
     if (playing && !ov.open) {
       acc += dt * SPEED;
