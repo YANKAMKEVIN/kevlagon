@@ -115,3 +115,28 @@ test('au clavier, Entrée sur un bouton de fenêtre fraîchement ouverte fonctio
   await page.keyboard.press('Enter');
   await expect.poll(async () => (await snap(page)).mode).toBe('sail');
 });
+
+test('au clavier, Tab reste dans la fenêtre ouverte (port, pause) et boucle dans les deux sens', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'parcours clavier : bureau seulement');
+  await newGame(page);
+  const inside = (name: string): Promise<boolean> => page.evaluate((n) => !!document.activeElement?.closest(`[data-name="${n}"]`), name);
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('heading', { name: 'Port de Lagon-Clair' })).toBeVisible();
+  for (let i = 0; i < 8; i++) {
+    await page.keyboard.press('Tab');
+    expect(await inside('port'), `Tab n° ${i + 1}`).toBe(true);
+  }
+  await page.getByRole('button', { name: 'Fermer' }).focus();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.getByRole('button', { name: 'Reprendre la mer' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Fermer' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect.poll(async () => (await snap(page)).mode).toBe('sail');
+  await page.keyboard.press('Escape');
+  await expect.poll(async () => (await snap(page)).overlay).toBe('pause');
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press('Shift+Tab');
+    expect(await inside('pause'), `Maj+Tab n° ${i + 1}`).toBe(true);
+  }
+});
