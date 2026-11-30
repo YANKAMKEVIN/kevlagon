@@ -1,0 +1,8 @@
+{
+  "$comment": "Kit mobile : source de l'icône = l'illustration du phare éteint (public/art/phare.webp), recadrée sur le phare et la bouteille à la mer. appId et nom : capacitor.config.json.",
+  "icon": {
+    "background": "public/art/phare.webp",
+    "backgroundCrop": { "left": 560, "top": 0, "width": 560, "height": 560 },
+    "color": "#0b2540"
+  }
+}

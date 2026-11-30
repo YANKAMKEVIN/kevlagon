@@ -1,3 +1,7 @@
+import '@fontsource/fraunces/600.css';
+import '@fontsource/fraunces/800.css';
+import '@fontsource/nunito/600.css';
+import '@fontsource/nunito/800.css';
 import { Sound } from './audio/audio';
 import { Bot } from './core/bot';
 import { daylight } from './core/clock';
@@ -7,6 +11,7 @@ import { clearSave, loadGame, pickStorage, saveGame } from './core/save';
 import { newGame, type GameState } from './core/state';
 import type { GameEvent } from './core/types';
 import { generateWorld, ZONE_LABEL } from './core/world';
+import { initNatif } from './native/natif';
 import { Scene } from './render/scene';
 import { el } from './ui/dom';
 import { Hud } from './ui/hud';
@@ -209,7 +214,7 @@ async function boot(): Promise<void> {
   window.addEventListener('pointerdown', () => sound.unlock(), { once: true });
 
   // Instantané lu par les tests e2e : un seul objet, mis à jour sur place (aucune allocation par image).
-  const snapshot = { quality: '', calm: false, dpr: 1, ended: false, bottles: 0, species: 0, coins: 0, upgrades: { ...state.upgrades }, day: 1, hour: 0, mode: '', overlay: '', frames: 0 };
+  const snapshot = { quality: '', calm: false, dpr: 1, ended: false, bottles: 0, species: 0, coins: 0, upgrades: { ...state.upgrades }, day: 1, hour: 0, mode: '', overlay: '', playing: false, frames: 0 };
   (window as unknown as { __kevlagon: typeof snapshot }).__kevlagon = snapshot;
   const expose = (): void => {
     snapshot.ended = state.ended;
@@ -226,6 +231,7 @@ async function boot(): Promise<void> {
     snapshot.frames++;
     snapshot.mode = state.mode;
     snapshot.overlay = ov.name;
+    snapshot.playing = playing;
     snapshot.quality = display.profile.rich ? 'haute' : 'economie';
     snapshot.calm = display.profile.calm;
     snapshot.dpr = scene.pixelRatio;
@@ -277,6 +283,20 @@ async function boot(): Promise<void> {
     }
   });
   rafId = requestAnimationFrame(frame);
+
+  // Appli Android : bouton retour (fenêtre refermée, pause en mer, sortie depuis le titre) et arrière-plan.
+  initNatif({
+    etatRetour: () => ({ enJeu: playing, fenetre: ov.name }),
+    retour: (a) => {
+      if (a === 'fermer') ov.close();
+      else if (playing && !ov.open) pause();
+    },
+    veille: (active) => {
+      if (!active) return;
+      save();
+      if (playing && !ov.open && !bot) pause();
+    },
+  });
 }
 
 void boot();
