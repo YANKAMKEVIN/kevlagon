@@ -1,7 +1,7 @@
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules', 'coverage', 'playwright-report', 'test-results', 'android', 'e2e/out', 'e2e/android*.mjs'] },
+  { ignores: ['dist', 'node_modules', 'coverage', 'playwright-report', 'test-results', 'android', 'ios', 'e2e/out', 'e2e/android*.mjs', 'e2e/ios.mjs'] },
   ...tseslint.configs.recommended,
   {
     rules: {
