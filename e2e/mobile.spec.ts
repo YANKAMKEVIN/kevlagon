@@ -62,4 +62,21 @@ test.describe('mobile tactile', () => {
     await expect.poll(async () => (await snap(page)).mode).toBe('fish');
     await expect(action).toHaveText(/Lancer|Ramener/);
   });
+
+  test('tapotements brefs sur « Accoster » : le port reste ouvert à chaque fois', async ({ page }) => {
+    await page.goto('/?hour=9');
+    await page.getByRole('button', { name: /Lever l’ancre|Nouvelle partie/ }).tap();
+    await page.getByRole('button', { name: 'Hisser la voile' }).tap();
+    const action = page.locator('.action');
+    for (let i = 0; i < 5; i++) {
+      await expect(action).toHaveText('Accoster');
+      await page.waitForTimeout(400 + 300 * i);
+      await action.tap();
+      await expect.poll(async () => (await snap(page)).mode).toBe('port');
+      await page.waitForTimeout(300);
+      expect((await snap(page)).mode, `essai ${i + 1}`).toBe('port');
+      await page.getByRole('button', { name: 'Reprendre la mer' }).tap();
+      await expect.poll(async () => (await snap(page)).mode).toBe('sail');
+    }
+  });
 });
