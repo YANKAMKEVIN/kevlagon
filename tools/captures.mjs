@@ -33,7 +33,9 @@ const snap = (page) => page.evaluate(() => window.__kevlagon);
 async function until(page, pred, ms = 30000) {
   const end = Date.now() + ms;
   while (Date.now() < end) {
-    if (pred(await snap(page))) return;
+    // L'instantané n'existe qu'une fois le jeu démarré (polices et monde prêts).
+    const s = await snap(page);
+    if (s && pred(s)) return;
     await page.waitForTimeout(200);
   }
   throw new Error('Délai dépassé');
