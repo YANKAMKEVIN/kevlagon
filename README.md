@@ -25,7 +25,7 @@ Le phare de l’île Brume s’est éteint et son gardien, Élio, a disparu en l
 | Naviguer | Flèches, ZQSD ou WASD, ou clic maintenu | Glisser n’importe où (joystick) |
 | Agir / mouliner | Espace (maintenir pour mouliner) | Gros bouton doré |
 | Bestiaire, journal, son, pause | B, J, M, Échap | Boutons en haut à droite |
-| Menus | Tab, Entrée, flèches, Échap | Toucher |
+| Menus | Tab (reste dans la fenêtre ouverte), Entrée, flèches, Échap | Toucher |
 
 ## Développement
 
@@ -39,7 +39,7 @@ PW_PORT=5321 npm run e2e   # autre port pour le serveur de test
 npm run captures   # (après build) captures de référence des écrans dans docs/captures/
 ```
 
-Les [captures de référence](docs/captures/) montrent les écrans principaux (titre, mer de jour et de nuit, pêche, port, bestiaire, journal, réglages, mobile). La CI les régénère à chaque passage (artefact « captures ») pour comparer avant/après.
+Les [captures de référence](docs/captures/) montrent les écrans principaux (titre, mer de jour et de nuit, pêche, port, bestiaire, journal, réglages, mobile en portrait et couché). La CI les régénère à chaque passage (artefact « captures ») pour comparer avant/après.
 
 Le dépôt garde son nom technique `kevlagon` (et l'adresse du jeu ne change pas).
 
