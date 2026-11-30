@@ -1,6 +1,6 @@
 {
   "name": "kevlagon",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "La Veilleuse : pêche paisible et exploration d'un archipel mystérieux.",
   "type": "module",
@@ -15,16 +15,29 @@
     "e2e": "playwright test",
     "ci": "npm run typecheck && npm run lint && npm run test:cov && npm run build",
     "ci:full": "npm run ci && npm run e2e -- --trace off",
-    "captures": "node tools/captures.mjs"
+    "captures": "node tools/captures.mjs",
+    "mobile:sync": "npm run build && node mobile/check-dist.mjs && cap sync android",
+    "mobile:icones": "node mobile/icones.mjs",
+    "mobile:apk": "npm run mobile:sync && cd android && ./gradlew --no-daemon assembleRelease",
+    "mobile:test": "node e2e/android.mjs"
   },
   "devDependencies": {
+    "@capacitor/cli": "8.6.3",
     "@playwright/test": "^1.65.1",
     "@types/node": "^22.20.7",
     "@vitest/coverage-v8": "^2.1.9",
     "eslint": "^9.39.5",
+    "sharp": "0.35.5",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.74.0",
     "vite": "^5.4.21",
     "vitest": "^2.1.9"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.6.3",
+    "@fontsource/fraunces": "5.3.0",
+    "@fontsource/nunito": "5.3.0"
   }
 }

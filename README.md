@@ -45,6 +45,19 @@ Le dépôt garde son nom technique `kevlagon` (et l'adresse du jeu ne change pas
 
 Le paramètre `?bot` lance le pilote automatique (par exemple `?bot&speed=60`) : il joue toute la partie avec les mêmes entrées qu’un joueur.
 
+## Appli Android
+
+APK installable (Capacitor), plein écran, icône et écran de démarrage tirés de l’illustration du phare. L’APK se télécharge depuis le téléphone : <https://github.com/yankamkevin/kevlagon/releases/latest/download/kevlagon.apk> (l’ouvrir, puis autoriser l’installation).
+
+- Bouton retour :
+  - il referme d’abord la fenêtre ouverte, comme son propre bouton (port : reprendre la mer, réglages : retour, bestiaire, journal, prise) ;
+  - en mer, il ouvre la pause ;
+  - à l’écran titre, il quitte l’appli.
+- Quand l’appli passe derrière, la partie est sauvegardée, mise en pause et le son se coupe.
+- Tout est embarqué, polices comprises : l’appli marche hors ligne.
+
+La CI (`.github/workflows/android.yml`) construit l’APK, le fait jouer au doigt sur un émulateur Android (`e2e/android.mjs` : navigation au joystick tactile, lancer et pêche au gros bouton, bouton retour, arrière-plan, paysage) puis le publie dans les Releases à chaque fusion. Signature : secrets `ANDROID_KEYSTORE_BASE64` et `ANDROID_KEYSTORE_PASSWORD`, créés par `bash mobile/creer-cle.sh`.
+
 ## Architecture
 
 ```
