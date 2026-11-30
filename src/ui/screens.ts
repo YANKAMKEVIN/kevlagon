@@ -69,8 +69,9 @@ export function openCatch(ov: Overlay, fishId: string, sizeCm: number, isNew: bo
   box.append(stats);
   box.append(el('p', 'sub', `<i>« ${esc(f.lore)} »</i>`));
   if (released) box.append(el('p', 'sub', 'Ta cale est pleine : tu le relâches. Il s’en souviendra.'));
-  box.append(button('Super !', 'btn primary', () => ov.close()));
-  ov.panel('catch', [box], onClose);
+  const foot = el('div', 'row panel-foot center');
+  foot.append(button('Super !', 'btn primary', () => ov.close()));
+  ov.panel('catch', [box, foot], onClose);
 }
 
 export function openPause(ov: Overlay, onResume: () => void, onTitle: () => void, onSettings?: () => void): void {
