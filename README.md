@@ -18,6 +18,14 @@ Le phare de l’île Brume s’est éteint et son gardien, Élio, a disparu en l
 - **Ambiance sonore générée** (houle, boîte à musique pentatonique, bruitages), sans aucun fichier audio.
 - **Réglages** (pause ou écran titre) : qualité graphique (automatique, haute, économie) et mouvements (comme l’appareil, réduits, complets). Le réglage « réduire les animations » du système est suivi par défaut : l’eau, les palmiers et la barque cessent de tanguer, rien ne clignote.
 
+## Accueil, premier geste et prises (1.3.0)
+
+- **Accueil sous le pouce** : un seul gros bouton (« Lever l’ancre » ou « Continuer »), centré à 75 % de la hauteur sur un téléphone debout ; « Nouvelle partie » et « Réglages » en boutons discrets. Deux touchers jusqu’à la mer (accueil, puis « Hisser la voile »).
+- **Premier geste guidé** : une main fantôme montre le glisser sur la mer autour de la barque, puis le bouton « Pêcher » ; la cible reste éclairée, le reste s’assombrit, et la main laisse passer les touchers. Elle disparaît à la première ligne jetée et ne revient plus (drapeau `guided` dans la sauvegarde, version 3 ; les parties déjà commencées sont migrées sans main). L’indice de la première bouteille arrive ensuite : une règle à la fois.
+- **Prise** : un titre qui change d’une prise à l’autre (8 variantes), une phrase qui nomme la performance (espèce neuve, record, taille), puis la prochaine récompense (amélioration la plus proche, cale pleine, bestiaire) ; les éléments arrivent en file toutes les 300 ms (sans délai en mouvements réduits).
+- **Échec court** : la bulle dit ce qui s’est passé et la règle à retenir ; le gros bouton affiche « Relancer » et relance la ligne en un toucher.
+- **Lisibilité** : plus de texte blanc sur l’or ou le corail (brun sombre, 4,5:1 au moins), cale pleine écrite en toutes lettres, paliers d’amélioration pleins ou creux (pas seulement colorés). `tests/palette.test.ts` vérifie contrastes et écarts de couleur en protanopie, deutéranopie et tritanopie ; `e2e/grille.spec.ts` mesure l’accueil, les touchers, le premier geste (moins de 10 s), les contrastes et les cibles de 44 px.
+
 ## Commandes
 
 | | Ordinateur | Mobile | Manette |
@@ -46,7 +54,7 @@ PW_PORT=5321 npm run e2e   # autre port pour le serveur de test
 npm run captures   # (après build) captures de référence des écrans dans docs/captures/
 ```
 
-Les [captures de référence](docs/captures/) montrent les écrans principaux (titre, mer de jour et de nuit, pêche, port, bestiaire, journal, réglages, mobile en portrait et couché). La CI les régénère à chaque passage (artefact « captures ») pour comparer avant/après.
+Les [captures de référence](docs/captures/) montrent les écrans principaux (titre, main fantôme du premier geste, mer de jour et de nuit, pêche, port, bestiaire, journal, réglages, mobile en portrait et couché). La CI les régénère à chaque passage (artefact « captures ») pour comparer avant/après.
 
 Le dépôt garde son nom technique `kevlagon` (et l'adresse du jeu ne change pas).
 
