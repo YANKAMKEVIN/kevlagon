@@ -82,6 +82,11 @@ export class Hud {
     this.root.append(top, this.reel, this.action);
   }
 
+  /** Gros bouton d'action (cible de la main fantôme). */
+  get actionButton(): HTMLButtonElement {
+    return this.action;
+  }
+
   setJournalDot(on: boolean): void {
     this.journalDot.hidden = !on;
   }
@@ -95,8 +100,10 @@ export class Hud {
       this.cache = key;
       this.coins.innerHTML = `${ICON.coin}${s.coins}`;
       this.clock.innerHTML = `${night ? ICON.moon : ICON.sun}Jour ${s.clock.day} · ${formatClock(s.clock.hour)}`;
-      this.hold.innerHTML = `${ICON.fish}${s.hold.length}/${cap}`;
-      this.hold.classList.toggle('warn', s.hold.length >= cap);
+      // Cale pleine : la couleur ne suffit pas, le mot « pleine » l'accompagne.
+      const full = s.hold.length >= cap;
+      this.hold.innerHTML = `${ICON.fish}${s.hold.length}/${cap}${full ? ' · pleine' : ''}`;
+      this.hold.classList.toggle('warn', full);
       this.zone.textContent = zone;
     }
     this.updateAction(s);
@@ -109,7 +116,7 @@ export class Hud {
     let pulse = false;
     if (s.mode === 'fish') {
       const p = s.fishing.phase;
-      label = p === 'idle' ? 'Lancer' : p === 'waiting' ? 'Ramener' : p === 'bite' ? 'Ferrer !' : p === 'reeling' ? 'Maintenir' : 'OK';
+      label = p === 'idle' ? 'Lancer' : p === 'waiting' ? 'Ramener' : p === 'bite' ? 'Ferrer !' : p === 'reeling' ? 'Maintenir' : 'Relancer';
       pulse = p === 'bite';
     } else if (s.mode === 'sail') {
       label = ACTION_LABEL[contextAction(s, this.world)];

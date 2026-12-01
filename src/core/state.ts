@@ -35,6 +35,8 @@ export interface GameState {
   rngState: number;
   /** Anti-répétition du message « mer trop agitée ». */
   blockedCooldown: number;
+  /** Premier geste guidé fait (la main fantôme ne revient plus). */
+  guided: boolean;
 }
 
 export function newGame(world: World, seed = WORLD_SEED): GameState {
@@ -52,5 +54,6 @@ export function newGame(world: World, seed = WORLD_SEED): GameState {
     fishing: { phase: 'idle' },
     rngState: seed >>> 0,
     blockedCooldown: 0,
+    guided: false,
   };
 }

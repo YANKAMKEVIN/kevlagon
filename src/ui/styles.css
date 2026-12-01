@@ -6,6 +6,10 @@
   --panel-edge: rgba(255, 212, 121, 0.35);
   --gold: #ffd479;
   --coral: #ff8a5c;
+  /* Corail éclairci pour du texte sur les pastilles sombres (4,5:1 même au-dessus du lagon clair). */
+  --coral-text: #ffb08f;
+  /* Brun très sombre pour écrire sur l'or ou le corail (jamais de blanc sur une couleur saturée). */
+  --on-warm: #3a1206;
   --lagoon: #48cdc8;
   --deep: #061a33;
   --good: #7be0a6;
@@ -24,7 +28,7 @@ body { touch-action: none; user-select: none; -webkit-user-select: none; overscr
 #ui { position: fixed; inset: 0; pointer-events: none; }
 #ui > * { pointer-events: auto; }
 /* Le joystick (invisible au repos) et les bulles d'info ne doivent jamais avaler un toucher destiné à la mer. */
-#ui > .stick, #ui > .toasts { pointer-events: none; }
+#ui > .stick, #ui > .toasts, #ui > .coach { pointer-events: none; }
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
 button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
@@ -35,7 +39,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; background: var(--panel); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid var(--panel-edge); box-shadow: var(--shadow); font-weight: 800; font-size: 15px; white-space: nowrap; }
 .ico { width: 18px; height: 18px; display: inline-block; vertical-align: -4px; }
 .chip.zone { font-weight: 600; color: var(--ink-soft); font-size: 13px; }
-.chip.warn { color: var(--coral); }
+.chip.warn { color: var(--coral-text); }
 .tools { display: flex; gap: 6px; }
 .icon-btn { width: 44px; height: 44px; border-radius: 14px; background: var(--panel); border: 1px solid var(--panel-edge); box-shadow: var(--shadow); display: grid; place-items: center; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .icon-btn svg { width: 22px; height: 22px; }
@@ -45,7 +49,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .action { position: absolute; right: calc(18px + env(safe-area-inset-right, 0px)); bottom: calc(22px + var(--safe-b)); width: 96px; height: 96px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe3a3, var(--gold) 45%, #e0a640); color: #3a2410; font-weight: 800; font-size: 14px; letter-spacing: 0.02em; box-shadow: 0 8px 0 #b07c2a, var(--shadow); display: grid; place-items: center; text-align: center; line-height: 1.1; transition: transform 0.08s; }
 .action:active, .action.held { transform: translateY(5px); box-shadow: 0 3px 0 #b07c2a, var(--shadow); }
 .action.hidden { opacity: 0; pointer-events: none; transform: scale(0.8); }
-.action.pulse { animation: pulse 0.5s ease-in-out infinite alternate; background: radial-gradient(circle at 35% 30%, #ffd0b8, var(--coral) 50%, #d4583a); color: #fff; box-shadow: 0 8px 0 #9c3d24, var(--shadow); }
+.action.pulse { animation: pulse 0.5s ease-in-out infinite alternate; background: radial-gradient(circle at 35% 30%, #ffd0b8, var(--coral) 50%, #d4583a); color: var(--on-warm); box-shadow: 0 8px 0 #9c3d24, var(--shadow); }
 @keyframes pulse { to { transform: scale(1.08); } }
 .key-hint { position: absolute; bottom: -18px; left: 0; right: 0; font-size: 11px; color: var(--ink-soft); text-align: center; }
 
@@ -85,8 +89,9 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .upg { padding: 14px; border-radius: 16px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); display: grid; gap: 6px; }
 .upg h3 { margin: 0; font-size: 16px; display: flex; justify-content: space-between; align-items: center; }
 .pips { display: flex; gap: 4px; }
-.pips i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.2); }
-.pips i.on { background: var(--gold); }
+.pips i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.45); }
+/* Palier acquis : disque plein (forme), pas seulement une autre couleur. */
+.pips i.on { background: var(--gold); box-shadow: none; }
 .upg p { margin: 0; font-size: 13px; color: var(--ink-soft); }
 .upg .next { color: var(--ink); }
 .hold-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
@@ -113,7 +118,14 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 /* Prise */
 .catch { text-align: center; }
 .catch canvas { width: min(300px, 80%); filter: drop-shadow(0 8px 16px rgba(0,0,0,0.35)); }
-.catch .badge { display: inline-block; margin-bottom: 8px; padding: 4px 12px; border-radius: 99px; background: var(--coral); color: #fff; font-weight: 800; font-size: 13px; }
+.catch .badge { display: inline-block; margin-bottom: 8px; padding: 4px 12px; border-radius: 99px; background: var(--coral); color: var(--on-warm); font-weight: 800; font-size: 14px; }
+.catch .kicker { margin: 0 0 6px; font-family: var(--title); font-weight: 800; font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); }
+.catch .perf { margin: 0 0 12px; font-size: 16px; font-weight: 800; color: var(--ink); }
+.catch .reward { margin: 14px auto 0; max-width: 420px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--panel-edge); background: rgba(255,212,121,0.1); color: var(--ink); font-size: 15px; }
+/* Les éléments de la prise arrivent en file, un toutes les 300 ms, avec un léger rebond. */
+.enter { animation: enter 0.38s cubic-bezier(.2,.9,.3,1.3) both; animation-delay: calc(var(--i, 0) * 0.3s); }
+@keyframes enter { from { opacity: 0; transform: translateY(12px) scale(0.94); } }
+.catch .badge.enter { display: inline-block; }
 .catch .stats { display: flex; justify-content: center; gap: 18px; margin: 10px 0 16px; color: var(--ink-soft); }
 .catch .stats b { color: var(--ink); display: block; font-size: 20px; }
 
@@ -196,4 +208,38 @@ html.pad button:focus, html.pad .choice input:focus { outline: 3px solid var(--g
 @media (max-width: 560px) { .panel-foot { bottom: -18px; margin: 12px -18px -18px; padding: 12px 18px 18px; } }
 /* Mouvements réduits forcés depuis les réglages (ou hérités du système, voir display.ts). */
 html.calm *, html.calm *::before, html.calm *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
-html.calm .story p { animation-delay: 0s !important; }
+html.calm .story p, html.calm .enter { animation-delay: 0s !important; }
+
+/* Écran titre : un seul gros bouton, le reste discret. */
+.btn.big { padding: 18px 20px; font-size: 20px; border-radius: 18px; }
+.title-play { width: min(320px, 82vw); }
+.btn.quiet { min-height: 44px; padding: 10px 16px; border: 0; border-radius: 999px; background: rgba(6,26,51,0.78); color: var(--ink); font-size: 15px; }
+.title-more { margin-top: 18px; }
+.row.center { justify-content: center; }
+/* Téléphone debout : le bouton principal est centré à 75 % de la hauteur, sous le pouce. */
+@media (orientation: portrait) and (min-height: 540px) {
+  .title > div { margin: 0; }
+  .title-head { position: absolute; left: 20px; right: 20px; top: var(--safe-t); bottom: 34%; display: flex; flex-direction: column; justify-content: center; }
+  .title-head .tagline { margin-bottom: 0; }
+  .title-play { position: absolute; left: 50%; top: 75%; transform: translate(-50%, -50%); margin: 0; }
+  .title-more { position: absolute; left: 16px; right: 16px; top: calc(75% + 46px); margin: 0; }
+}
+/* Au doigt, les raccourcis clavier n'ont rien à faire sur l'accueil : le premier niveau les apprend en jouant. */
+@media (pointer: coarse) { .title .credit { display: none; } }
+
+/* Main fantôme du premier geste : voile sombre percé autour de la cible, main et consigne. */
+.coach { position: absolute; inset: 0; --x: 50vw; --y: 50vh; }
+.coach[hidden] { display: none; }
+.coach-veil { position: absolute; inset: 0; background: radial-gradient(circle at var(--x) var(--y), transparent 0 var(--r, 96px), rgba(3,14,30,0.6) calc(var(--r, 96px) + 36px)); }
+.coach[data-step='pecher'] { --r: 62px; }
+.coach-hand { position: absolute; left: var(--x); top: var(--y); width: 64px; height: 64px; margin: -7px 0 0 -29px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.45)); }
+.coach-hand svg { display: block; fill: var(--ink); stroke: var(--deep); stroke-width: 2.5; stroke-linejoin: round; }
+.coach[data-step='naviguer'] .coach-hand { animation: coach-drag 1.8s ease-in-out infinite; }
+.coach[data-step='pecher'] .coach-hand { margin: 12px 0 0 -24px; animation: coach-tap 1.1s ease-in-out infinite; }
+@keyframes coach-drag { 0% { transform: translateY(10px); opacity: 0; } 15% { opacity: 1; transform: translateY(10px) scale(0.92); } 75% { transform: translateY(110px) scale(0.92); opacity: 1; } 100% { transform: translateY(110px); opacity: 0; } }
+@keyframes coach-tap { 0%, 100% { transform: translate(6px, 10px); } 50% { transform: translate(0, 0) scale(0.9); } }
+.coach-tip { position: absolute; left: 50%; top: calc(var(--y) + 170px); transform: translateX(-50%); width: max-content; max-width: min(340px, calc(100vw - 32px)); margin: 0; padding: 12px 16px; border-radius: 16px; background: var(--panel-solid); border: 1px solid var(--panel-edge); box-shadow: var(--shadow); color: var(--ink); font-size: 16px; font-weight: 800; text-align: center; }
+.coach[data-step='pecher'] .coach-tip { left: auto; right: calc(16px + env(safe-area-inset-right, 0px)); top: auto; bottom: calc(150px + var(--safe-b)); transform: none; }
+html.calm .coach-hand { animation: none !important; transform: translateY(40px); }
+html.calm .coach[data-step='pecher'] .coach-hand { transform: none; }
+@media (max-height: 500px) { .btn.big { padding: 12px 18px; font-size: 18px; } .title-more { margin-top: 10px; } }

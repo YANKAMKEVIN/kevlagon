@@ -5,7 +5,9 @@ import '@fontsource/nunito/800.css';
 import { Sound } from './audio/audio';
 import { Bot } from './core/bot';
 import { daylight } from './core/clock';
+import { guideStep } from './core/guide';
 import { portCommand, step, type PortCommand } from './core/game';
+import { LOST } from './core/praise';
 import { createRng } from './core/rng';
 import { clearSave, loadGame, pickStorage, saveGame } from './core/save';
 import { newGame, type GameState } from './core/state';
@@ -13,6 +15,7 @@ import type { GameEvent } from './core/types';
 import { generateWorld, ZONE_LABEL } from './core/world';
 import { initNatif } from './native/natif';
 import { Scene } from './render/scene';
+import { Coach } from './ui/coach';
 import { el } from './ui/dom';
 import { Hud } from './ui/hud';
 import { Display } from './ui/display';
@@ -28,11 +31,7 @@ const BOT = params.has('bot');
 const SPEED = Math.max(1, Math.min(200, Number(params.get('speed')) || (BOT ? 20 : 1)));
 const STEP = 1 / 30;
 
-const LOST: Record<string, string> = {
-  snapped: 'Crac ! La ligne a cassé. Relâche quand la tension rougit.',
-  escaped: 'Il s’est échappé… Mouline plus souvent.',
-  missed: 'Trop tard, il a filé. Ferre dès que le « ! » apparaît.',
-};
+const BOTTLE_HINT = 'Une bouteille dérive près du port. Suis la flèche verte\u00a0!';
 
 async function boot(): Promise<void> {
   const ui = document.getElementById('ui') as HTMLElement;
@@ -89,6 +88,14 @@ async function boot(): Promise<void> {
   });
   ui.prepend(hud.root);
   hud.root.hidden = true;
+  // Main fantôme du premier geste, au-dessus du jeu mais sous les fenêtres.
+  const coach = new Coach(hud.actionButton, (out) => {
+    out.x = (state.boat.x - scene.camX) * scene.zoom;
+    out.y = (state.boat.y - scene.camY) * scene.zoom;
+  });
+  ui.append(coach.root);
+  // Une règle à la fois : l'indice de la bouteille attend la fin du premier geste guidé.
+  let guidedSeen = state.guided;
 
   controls.onHotkey = (code) => {
     sound.unlock();
@@ -139,7 +146,7 @@ async function boot(): Promise<void> {
         case 'catch': {
           const released = events[i + 1]?.type === 'holdFull';
           if (e.fishId === 'opaline') pendingEnding = true;
-          openCatch(ov, e.fishId, e.sizeCm, e.isNew, e.record, released, () => {
+          openCatch(ov, state, e.fishId, e.sizeCm, e.isNew, e.record, released, () => {
             if (pendingEnding) {
               pendingEnding = false;
               openEnding(ov, state, save);
@@ -186,7 +193,11 @@ async function boot(): Promise<void> {
   function start(fresh: boolean): void {
     if (fresh) {
       clearSave(store);
+      // Sur cet appareil, un joueur qui a déjà pêché ne revoit pas la main fantôme.
+      const knows = state.guided;
       state = newGame(world);
+      state.guided = knows;
+      guidedSeen = knows;
       rng = createRng(state.rngState);
       applyHour();
     }
@@ -199,7 +210,7 @@ async function boot(): Promise<void> {
     }
     if (fresh) {
       openIntro(ov, () => {
-        ov.toast('Une bouteille dérive près du port. Suis la flèche verte !');
+        if (state.guided) ov.toast(BOTTLE_HINT);
         save();
       });
     } else if (state.mode === 'port') {
@@ -240,7 +251,7 @@ async function boot(): Promise<void> {
   window.addEventListener('pointerdown', () => sound.unlock(), { once: true });
 
   // Instantané lu par les tests e2e : un seul objet, mis à jour sur place (aucune allocation par image).
-  const snapshot = { quality: '', calm: false, dpr: 1, ended: false, bottles: 0, species: 0, coins: 0, upgrades: { ...state.upgrades }, day: 1, hour: 0, mode: '', overlay: '', playing: false, frames: 0, x: 0, y: 0 };
+  const snapshot = { guide: '', quality: '', calm: false, dpr: 1, ended: false, bottles: 0, species: 0, coins: 0, upgrades: { ...state.upgrades }, day: 1, hour: 0, mode: '', overlay: '', playing: false, frames: 0, x: 0, y: 0 };
   (window as unknown as { __kevlagon: typeof snapshot }).__kevlagon = snapshot;
   const expose = (): void => {
     snapshot.ended = state.ended;
@@ -263,6 +274,7 @@ async function boot(): Promise<void> {
     snapshot.quality = display.profile.rich ? 'haute' : 'economie';
     snapshot.calm = display.profile.calm;
     snapshot.dpr = scene.pixelRatio;
+    snapshot.guide = coach.current ?? '';
   };
 
   let last = performance.now();
@@ -295,6 +307,12 @@ async function boot(): Promise<void> {
     sound.tick();
     scene.render(state, dt);
     if (playing) hud.update(state);
+    coach.update(playing && !ov.open && !bot ? guideStep(state, world) : null);
+    if (!guidedSeen && state.guided && !bot) {
+      guidedSeen = true;
+      save();
+      if (!state.bottles[0]) ov.toast(BOTTLE_HINT);
+    }
     expose();
     rafId = requestAnimationFrame(frame);
   };
