@@ -55,6 +55,21 @@ describe('sauvegarde', () => {
     expect(s.bottles).toEqual([true, true, false, false, false, false]);
     expect(s.upgrades).toEqual({ coque: 1, canne: 1, cale: 0, lanterne: 0 });
   });
+  it('migre une sauvegarde v2 : partie déjà commencée, donc sans main fantôme', () => {
+    const data = { coins: 80, bottles: [true, false, false, false, false, false] };
+    const s = deserialize(JSON.stringify({ v: 2, savedAt: 0, sum: 0, data }), w)!;
+    expect(s.coins).toBe(80);
+    expect(s.guided).toBe(true);
+    expect(deserialize(JSON.stringify({ v: 1, savedAt: 0, sum: 0, data: { coins: 5 } }), w)!.guided).toBe(true);
+  });
+  it('garde le premier geste guidé (v3) et une partie neuve le montre', () => {
+    expect(newGame(w).guided).toBe(false);
+    expect(deserialize(serialize(newGame(w)), w)!.guided).toBe(false);
+    const s = played();
+    s.guided = true;
+    expect(deserialize(serialize(s), w)!.guided).toBe(true);
+    expect(sanitize({ guided: 'oui' }, w).guided).toBe(false);
+  });
   it('migrate échoue proprement sur des données non objet', () => {
     expect(migrate('texte', 1)).toBeNull();
     expect(migrate({}, 0)).toBeNull();

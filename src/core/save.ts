@@ -5,7 +5,7 @@ import { newGame, type GameState } from './state';
 import type { BestiaryEntry, Catch, UpgradeKind } from './types';
 import { isLandPx, WORLD_PX, ZONE_HULL, zoneAtPx, type World } from './world';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 export const SAVE_KEY = 'kevlagon.save';
 export const BACKUP_KEY = 'kevlagon.save.backup';
 
@@ -35,6 +35,8 @@ export const MIGRATIONS: Record<number, (d: Json) => Json> = {
     const up = isObj(d.upgrades) ? d.upgrades : {};
     return { ...d, bottles: Array.from({ length: 6 }, (_, i) => i < count), upgrades: { ...up, lanterne: 0 } };
   },
+  // v2 : pas de premier geste guidé. Une partie déjà commencée sait naviguer et pêcher : pas de main fantôme.
+  2: (d) => ({ ...d, guided: true }),
 };
 
 export function migrate(data: unknown, fromVersion: number): Json | null {
@@ -76,6 +78,7 @@ export function sanitize(raw: Json, world: World): GameState {
   }
   if (Array.isArray(raw.bottles)) s.bottles = s.bottles.map((_, i) => raw.bottles instanceof Array && raw.bottles[i] === true);
   s.ended = raw.ended === true;
+  s.guided = raw.guided === true;
   const st = isObj(raw.stats) ? raw.stats : {};
   s.stats = {
     caught: Math.floor(num(st.caught, 0, 0)),
@@ -110,6 +113,7 @@ export function serialize(s: GameState, now = Date.now()): string {
     stats: { ...s.stats },
     mode: s.mode === 'port' ? 'port' : 'sail',
     rngState: s.rngState,
+    guided: s.guided,
   };
   const body = JSON.stringify(data);
   const env: Envelope = { v: SAVE_VERSION, savedAt: now, sum: hashString(body), data };

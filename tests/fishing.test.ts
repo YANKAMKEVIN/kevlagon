@@ -72,9 +72,14 @@ describe('pêche', () => {
     for (let i = 0; i < 60; i++) s = stepFishing(s, 0.05, false, false, rng, ctx).state;
     expect(s.phase).toBe('idle');
   });
-  it('un appui raccourcit l’affichage du résultat', () => {
+  it('un appui après un échec relance la ligne en un toucher', () => {
     const r = stepFishing({ phase: 'result', outcome: 'missed', fishId: null, sizeCm: 0, t: 0.5 }, 0.05, true, false, createRng(1), ctx);
-    expect(r.state.phase).toBe('idle');
+    expect(r.state.phase).toBe('waiting');
+    expect(r.signal).toBe('cast');
+  });
+  it('un appui trop tôt sur le résultat ne relance pas (pas de double toucher accidentel)', () => {
+    const r = stepFishing({ phase: 'result', outcome: 'snapped', fishId: 'sardine', sizeCm: 0, t: 0.1 }, 0.05, true, false, createRng(1), ctx);
+    expect(r.state.phase).toBe('result');
   });
   it('la Veilleuse mord dès que ses conditions sont réunies', () => {
     expect(rollFish(createRng(1), { ...ctx, zone: 'abysse', legendReady: true })).toBe(LEGEND_ID);

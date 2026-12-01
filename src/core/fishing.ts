@@ -48,6 +48,11 @@ export function rollFish(rng: Rng, ctx: FishingContext): string {
 export const reelSpeed = (rodTier: number): number => 0.17 + 0.035 * rodTier;
 export const tensionGain = (power: number, rodTier: number): number => (0.32 + power * 0.55) / (1 + 0.22 * rodTier);
 
+const cast = (rng: Rng, ctx: FishingContext): { state: FishingState; signal: FishingSignal } => ({
+  state: { phase: 'waiting', t: 0, biteAt: range(rng, 1.8, ctx.legendReady ? 3 : 5.5) },
+  signal: 'cast',
+});
+
 /**
  * Fait avancer la partie de pêche d'un pas.
  * `pressed` = appui ponctuel (lancer, ferrer) ; `held` = maintien (mouliner).
@@ -62,7 +67,7 @@ export function stepFishing(
 ): { state: FishingState; signal: FishingSignal } {
   switch (s.phase) {
     case 'idle':
-      if (pressed) return { state: { phase: 'waiting', t: 0, biteAt: range(rng, 1.8, ctx.legendReady ? 3 : 5.5) }, signal: 'cast' };
+      if (pressed) return cast(rng, ctx);
       return { state: s, signal: null };
     case 'waiting': {
       if (pressed) return { state: { phase: 'idle' }, signal: 'cancel' };
@@ -87,7 +92,9 @@ export function stepFishing(
       return stepReel(s, dt, held, rng, ctx);
     case 'result': {
       const t = s.t + dt;
-      if (t >= RESULT_HOLD || (pressed && t > 0.4)) return { state: { phase: 'idle' }, signal: null };
+      // Relance en un toucher : un appui après le résultat relance la ligne aussitôt.
+      if (pressed && t > 0.4) return cast(rng, ctx);
+      if (t >= RESULT_HOLD) return { state: { phase: 'idle' }, signal: null };
       return { state: { ...s, t }, signal: null };
     }
   }

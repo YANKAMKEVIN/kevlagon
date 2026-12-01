@@ -187,6 +187,7 @@ export function step(s: GameState, w: World, input: Input, dt: number, rng: Rng)
         events.push({ type: 'bottle', index: i });
       } else if (act === 'fish') {
         s.mode = 'fish';
+        s.guided = true;
         s.fishing = { phase: 'idle' };
         updateFishing(s, w, input, dt, rng, events);
       }
