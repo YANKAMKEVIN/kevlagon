@@ -18,4 +18,4 @@ export function button(label: string, cls: string, onClick: () => void): HTMLBut
   return b;
 }
 
-export const fmtSize = (cm: number): string => (cm >= 100 ? `${(cm / 100).toFixed(2).replace('.', ',')} m` : `${cm.toFixed(1).replace('.', ',')} cm`);
+export { fmtSize } from '../core/praise';
