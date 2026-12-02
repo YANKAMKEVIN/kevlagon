@@ -77,7 +77,8 @@ export class Scene {
     this.h = this.canvas.clientHeight || window.innerHeight;
     this.canvas.width = Math.round(this.w * this.dpr);
     this.canvas.height = Math.round(this.h * this.dpr);
-    this.zoom = Math.max(0.8, Math.min(1.7, Math.min(this.w, this.h) / (14 * TILE)));
+    // Environ 8 cases sur le petit côté : la barque fait près de 50 px sur un téléphone.
+    this.zoom = Math.max(0.8, Math.min(2.2, Math.min(this.w, this.h) / (8 * TILE)));
     this.lighting.resize(this.w, this.h);
     this.vignette = makeVignette(this.w, this.h);
   }
