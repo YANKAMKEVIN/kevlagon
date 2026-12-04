@@ -62,7 +62,11 @@ describe('appli Android', () => {
 
   it('le jeu ne charge aucune police ni aucun script depuis Internet', () => {
     expect(read('index.html')).not.toMatch(/(src|href)="(https?:)?\/\//);
-    expect(read('src/ui/styles.css')).not.toMatch(/@import\s+url\(\s*['"]?https?:/);
+    for (const f of ['styles.css', ...readdirSync(join(ROOT, 'src/ui/styles')).map((n) => `styles/${n}`)]) {
+      const css = read(`src/ui/${f}`);
+      expect(css, f).not.toMatch(/@import\s+url\(\s*['"]?https?:/);
+      expect(css, f).not.toMatch(/url\(\s*['"]?https?:/);
+    }
   });
 
   it("icônes et écran de démarrage présents pour toutes les densités", () => {

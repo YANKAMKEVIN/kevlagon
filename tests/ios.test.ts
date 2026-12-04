@@ -1,5 +1,5 @@
 // Appli iOS : projet Xcode cohérent avec Android et package.json, réglages de jeu plein écran, icône App Store.
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
@@ -50,7 +50,8 @@ describe('appli iOS', () => {
 
   it("les marges de l'encoche et de la barre d'accueil sont respectées par l'interface", () => {
     expect(read('index.html')).toMatch(/viewport-fit=cover/);
-    const css = read('src/ui/styles.css');
+    // L'habillage est réparti en feuilles (src/ui/styles/) importées par styles.css.
+    const css = [read('src/ui/styles.css'), ...readdirSync(join(ROOT, 'src/ui/styles')).map((f) => read(`src/ui/styles/${f}`))].join('\n');
     expect(css).toMatch(/env\(safe-area-inset-(top|left)/);
     expect(css).toMatch(/env\(safe-area-inset-(bottom|right)/);
   });

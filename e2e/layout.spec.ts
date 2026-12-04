@@ -8,7 +8,8 @@ const fullyInView = (loc: Locator): Promise<boolean> =>
   loc.evaluate((node) => {
     const r = node.getBoundingClientRect();
     if (r.width === 0 || r.top < 0 || r.left < 0 || r.bottom > innerHeight || r.right > innerWidth) return false;
-    const points: [number, number][] = [[0.5, 0.5], [0.1, 0.15], [0.9, 0.85]];
+    // Points pris dans l'ellipse inscrite : les bouchons sont ronds, et le navigateur respecte l'arrondi au toucher.
+    const points: [number, number][] = [[0.5, 0.5], [0.3, 0.35], [0.7, 0.65]];
     for (const [fx, fy] of points) {
       const hit = document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy);
       if (!hit || !node.contains(hit)) return false;
