@@ -1,0 +1,13 @@
+/* Histoire (introduction, fin) : une page du carnet écrite à la main, devant la peinture. */
+.title.recit .title-in { width: min(560px, 100%); padding: 24px 28px 26px 56px; }
+.story { margin: 0 0 20px; font-family: var(--hand); font-weight: 400; font-size: clamp(20px, 5.2vw, 24px); line-height: 1.3; color: var(--ink); }
+.story p { margin: 0 0 12px; opacity: 0; animation: fade-in 0.8s ease forwards; }
+.story p:first-child::first-letter { font-size: 1.7em; line-height: 0.8; color: var(--coral-deep); }
+@keyframes fade-in { to { opacity: 1; } }
+.recit .tagline { margin: 0 0 18px; padding: 8px 14px 10px; font-size: 19px; background: var(--wash-coral) center / 100% 100% no-repeat; }
+.recit .menu { justify-items: start; padding-left: 16px; }
+@media (max-height: 500px) {
+  .title.recit .title-in { width: min(680px, 100%); padding: 14px 24px 16px 54px; }
+  .story { font-size: 19px; line-height: 1.22; margin-bottom: 12px; }
+  .story p { margin-bottom: 6px; }
+}

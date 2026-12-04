@@ -1,0 +1,18 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--deep); color: var(--ink); font-family: var(--ui); font-weight: 600; }
+body { touch-action: none; user-select: none; -webkit-user-select: none; overscroll-behavior: none; }
+#scene { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; }
+#ui { position: fixed; inset: 0; pointer-events: none; }
+#ui > * { pointer-events: auto; }
+/* Le joystick (invisible au repos) et les bulles d'info ne doivent jamais avaler un toucher destiné à la mer. */
+#ui > .stick, #ui > .toasts, #ui > .coach { pointer-events: none; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+/* Focus : un trait d'encre épais, lisible sur le papier comme sur la mer. */
+button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.row { display: flex; gap: 12px 18px; flex-wrap: wrap; align-items: center; }
+.row.center { justify-content: center; }
+.ico { width: 18px; height: 18px; display: inline-block; vertical-align: -4px; }
+.loading { position: absolute; inset: 0; display: grid; place-items: center; background: var(--grain), var(--paper); font-family: var(--hand); font-weight: 400; font-size: 26px; color: var(--ink); }
+/* Mouvements réduits forcés depuis les réglages (ou hérités du système, voir display.ts). */
+html.calm *, html.calm *::before, html.calm *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
+html.calm .story p, html.calm .enter { animation-delay: 0s !important; }

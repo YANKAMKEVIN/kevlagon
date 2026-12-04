@@ -65,7 +65,7 @@ export class Overlay {
 
   /** Fenêtre de panneau classique avec bouton de fermeture. */
   panel(name: string, content: HTMLElement[], onClose?: () => void, closable = true): HTMLElement {
-    const panel = el('div', 'panel');
+    const panel = el('div', 'panel page');
     if (closable) {
       const x = button('×', 'close', () => this.close());
       x.setAttribute('aria-label', 'Fermer');

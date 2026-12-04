@@ -72,7 +72,6 @@ const smallTargets = (page: Page, sel: string): Promise<string[]> =>
 
 const WHITE = [255, 255, 255];
 const LAGON_CLAIR = [150, 238, 222];
-const OR = [255, 212, 121];
 
 test.describe('grille top 10', () => {
   test.beforeEach(({}, info) => test.skip(info.project.name !== 'mobile', 'téléphone debout'));
@@ -149,7 +148,7 @@ test.describe('grille top 10', () => {
 
     // En jeu : textes du HUD lisibles même au-dessus du lagon clair, et cibles d'au moins 44 px.
     for (const c of await contrastOf(page, '.hud .chip', LAGON_CLAIR)) expect(c, 'pastilles du HUD').toBeGreaterThanOrEqual(4.5);
-    for (const c of await contrastOf(page, '.action', OR)) expect(c, 'gros bouton (dégradé or)').toBeGreaterThanOrEqual(4.5);
+    for (const c of await contrastOf(page, '.action .flotte', LAGON_CLAIR)) expect(c, 'gros bouchon (papier)').toBeGreaterThanOrEqual(4.5);
     expect(await smallTargets(page, '.hud button, .action')).toEqual([]);
 
     // Au retour, plus de main : ni en reprenant, ni en recommençant sur le même appareil.

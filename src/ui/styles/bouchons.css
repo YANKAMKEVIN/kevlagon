@@ -1,0 +1,71 @@
+/*
+ * Les boutons sont des bouchons de pêche.
+ * - .btn : bouchon fuseau couché (corps blanc cerné d'encre, calotte de couleur, antenne et émerillon).
+ * - .action : gros bouchon rond vu de profil, qui danse sur l'eau.
+ * - .icon-btn, .close, joystick : bouchons vus de dessus (anneaux concentriques).
+ * Le bouton lui-même ne bouge jamais (cible tactile stable) : c'est le flotteur .flotte, dedans, qui danse.
+ */
+.btn:not(.big), .btn.big .flotte {
+  position: relative; display: inline-flex; align-items: center; min-height: 48px; padding: 8px 24px 8px 46px;
+  font-family: var(--hand); font-weight: 400; font-size: 20px; line-height: 1.1; color: var(--ink); text-align: left;
+  border: 2px solid var(--ink); border-radius: 60px / 50%; background-color: var(--scrap);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 42%, rgba(31, 74, 92, 0.16)), linear-gradient(90deg, var(--cap, var(--lagoon)) 0 28px, var(--ink) 28px 30.5px, rgba(255, 253, 246, 0) 30.5px);
+  box-shadow: 0 3px 0 rgba(31, 74, 92, 0.3);
+}
+/* Antenne à perle (à gauche) et émerillon où s'attache la ligne (à droite). */
+.btn:not(.big)::before, .btn.big .flotte::before { content: ''; position: absolute; left: -17px; top: 50%; width: 16px; height: 10px; margin-top: -5px; pointer-events: none; background: radial-gradient(circle at 5px 50%, var(--cap, var(--lagoon)) 0 3px, var(--ink) 3px 4.6px, rgba(31, 74, 92, 0) 5px), linear-gradient(var(--ink), var(--ink)) 8px 50% / 9px 2.5px no-repeat; }
+.btn:not(.big)::after, .btn.big .flotte::after { content: ''; position: absolute; right: -14px; top: 50%; width: 13px; height: 10px; margin-top: -5px; pointer-events: none; background: radial-gradient(circle at 8.5px 50%, rgba(31, 74, 92, 0) 0 1.6px, var(--ink) 1.6px 3.8px, rgba(31, 74, 92, 0) 4.2px), linear-gradient(var(--ink), var(--ink)) 0 50% / 5px 2.5px no-repeat; }
+.btn { transition: transform 0.08s; }
+.btn.primary { --cap: var(--coral); }
+.btn:not(.big):active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(31, 74, 92, 0.3); }
+/* Bouchon hors d'usage : délavé, calotte grise, il ne flotte plus. */
+.btn:disabled { --cap: #b9c2c2; opacity: 0.55; cursor: default; box-shadow: none; }
+
+/* Le gros bouchon de l'accueil flotte dans une flaque d'aquarelle. */
+.btn.big { position: relative; display: block; width: 100%; min-height: 60px; padding: 0; }
+.btn.big .flotte { display: flex; min-height: 60px; padding: 8px 26px 8px 70px; font-size: 27px; background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 42%, rgba(31, 74, 92, 0.16)), linear-gradient(90deg, var(--coral) 0 44px, var(--ink) 44px 47px, var(--scrap) 47px 53px, var(--lagoon) 53px 57px, rgba(255, 253, 246, 0) 57px); animation: danse 3.6s ease-in-out infinite; }
+.btn.big:active .flotte { animation: none; transform: translateY(3px); }
+/* Rond dans l'eau, sous le bouchon. */
+.btn.big::after { content: ''; position: absolute; left: 6%; right: 6%; bottom: -9px; height: 16px; border-radius: 50%; border: 2px solid rgba(27, 111, 106, 0.55); pointer-events: none; opacity: 0; animation: rond 3.6s ease-out infinite; }
+@keyframes danse { 0%, 100% { transform: translateY(-1px) rotate(-0.7deg); } 50% { transform: translateY(2.5px) rotate(0.7deg); } }
+@keyframes rond { 0% { transform: scale(0.72); opacity: 0; } 25% { opacity: 0.8; } 100% { transform: scale(1.08); opacity: 0; } }
+
+/* Petits bouchons de l'accueil. */
+.btn.quiet { --cap: var(--ink); min-height: 48px; padding: 6px 14px 6px 36px; font-size: 18px; background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 42%, rgba(31, 74, 92, 0.16)), linear-gradient(90deg, var(--ink) 0 22px, var(--scrap) 22px 25px, var(--lagoon) 25px 28px, rgba(255, 253, 246, 0) 28px); }
+
+/* Gros bouchon d'action, en mer. */
+.action { position: absolute; right: calc(20px + var(--safe-r)); bottom: calc(24px + var(--safe-b)); width: 96px; height: 96px; padding: 0; border-radius: 50%; }
+.action .flotte {
+  position: absolute; inset: 0; display: grid; place-items: center; padding: 40% 4px 0; border-radius: 50%; border: 2.5px solid var(--ink);
+  font-family: var(--hand); font-weight: 400; font-size: 21px; line-height: 1; color: var(--ink); text-align: center; background-color: var(--scrap);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0) 30%), linear-gradient(180deg, var(--coral) 0 40%, var(--ink) 40% 43%, rgba(255, 253, 246, 0) 43%), radial-gradient(circle at 50% 118%, rgba(31, 74, 92, 0.26), rgba(31, 74, 92, 0) 56%);
+  box-shadow: var(--drop); animation: danse 3.2s ease-in-out infinite;
+}
+/* Antenne du bouchon. */
+.action .flotte::before { content: ''; position: absolute; left: 50%; top: -17px; width: 6px; height: 16px; margin-left: -3px; border-radius: 3px 3px 0 0; border: 2px solid var(--ink); border-bottom: 0; background: linear-gradient(180deg, var(--coral) 0 6px, var(--scrap) 6px); }
+/* Rond dans l'eau autour du bouchon. */
+.action::before { content: ''; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid rgba(255, 253, 246, 0.85); pointer-events: none; opacity: 0; animation: onde 3.2s ease-out infinite; }
+@keyframes onde { 0% { transform: scale(0.94); opacity: 0; } 20% { opacity: 0.9; } 100% { transform: scale(1.3); opacity: 0; } }
+.action:active .flotte, .action.held .flotte { animation: none; transform: translateY(5px) scale(0.97); }
+.action.hidden { opacity: 0; pointer-events: none; }
+/* Touche ! Le bouchon plonge et vire au corail (et le mot « Ferrer ! » le dit en toutes lettres). */
+.action.pulse .flotte { color: var(--on-coral); background-color: var(--coral); background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0) 30%), linear-gradient(180deg, rgba(242, 123, 91, 0) 0 40%, var(--ink) 40% 43%, rgba(242, 123, 91, 0) 43%); animation: plonge 0.5s ease-in-out infinite alternate; }
+@keyframes plonge { from { transform: translateY(-2px); } to { transform: translateY(7px) scale(0.95); } }
+
+/* Bouchons vus de dessus : outils du haut, fermeture, joystick. */
+.icon-btn, .close { position: relative; width: 48px; height: 48px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--ink); color: var(--ink); background-color: var(--scrap); background-image: radial-gradient(circle closest-side, rgba(255, 253, 246, 0) 0 70%, var(--ink) 70% 77%, var(--cap, var(--lagoon)) 77%); box-shadow: 0 3px 0 rgba(20, 52, 66, 0.3); }
+.icon-btn:active, .close:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(20, 52, 66, 0.3); }
+.icon-btn svg { width: 20px; height: 20px; }
+/* Pastille « nouvelle lettre » : une perle corail cernée d'encre. */
+.icon-btn .dot { position: absolute; top: -4px; right: -4px; width: 14px; height: 14px; border-radius: 50%; background: var(--coral); border: 2px solid var(--ink); box-shadow: 0 0 0 2px var(--scrap); }
+.close { --cap: var(--coral); position: sticky; top: 0; float: right; z-index: 2; font-family: var(--hand); font-size: 26px; line-height: 1; }
+
+.stick { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 3px solid rgba(255, 253, 246, 0.8); background: rgba(31, 74, 92, 0.18); pointer-events: none; opacity: 0; transition: opacity 0.15s; }
+.stick.on { opacity: 1; }
+.stick i { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; border: 2px solid var(--ink); background-color: var(--scrap); background-image: radial-gradient(circle closest-side, rgba(255, 253, 246, 0) 0 58%, var(--ink) 58% 65%, var(--coral) 65%); box-shadow: 0 3px 0 rgba(20, 52, 66, 0.3); }
+
+@media (max-width: 560px) {
+  .action { width: 86px; height: 86px; }
+  .action .flotte { font-size: 18px; }
+}
+@media (max-height: 500px) { .btn.big, .btn.big .flotte { min-height: 52px; } .btn.big .flotte { font-size: 24px; } }

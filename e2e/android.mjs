@@ -2,7 +2,7 @@
  * Parcours complet de l'appli Android de La Veilleuse (KEVLAGON) sur un vrai Android (émulateur de
  * la CI ou téléphone branché en USB) : installation, démarrage, polices embarquées, pont natif,
  * menus au doigt, vraie sortie en mer au doigt (joystick tactile, port, ligne lancée au gros
- * bouton), bouton retour (réglages, histoire, port, bestiaire, pause, titre), arrière-plan (partie
+ * bouchon), bouton retour (réglages, histoire, port, bestiaire, pause, titre), arrière-plan (partie
  * en pause et sauvegardée), paysage, cadence d'images, puis sortie de l'appli.
  *
  * Lancer : npm run mobile:test -- [chemin/vers/app.apk]
@@ -36,9 +36,9 @@ try {
   await until(page, 'le jeu démarre', () => window.__kevlagon?.overlay === 'title' && !!document.querySelector('.title .menu button'), 60000);
   check(true, `appli ouverte et écran titre affiché en ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   // Charge les polices depuis les fichiers de l'appli (elles ne sont lues qu'à leur premier usage).
-  await page.evaluate(() => Promise.all(['800 20px Fraunces', '600 20px Nunito'].map((f) => document.fonts.load(f))).then(() => document.fonts.ready)).catch(() => {});
+  await page.evaluate(() => Promise.all(['400 20px "Patrick Hand"', '600 20px Nunito'].map((f) => document.fonts.load(f))).then(() => document.fonts.ready)).catch(() => {});
   check(
-    await page.evaluate(() => ['Fraunces', 'Nunito'].every((n) => [...document.fonts].some((f) => f.family.replace(/"/g, '') === n && f.status === 'loaded'))),
+    await page.evaluate(() => ['Patrick Hand', 'Nunito'].every((n) => [...document.fonts].some((f) => f.family.replace(/"/g, '') === n && f.status === 'loaded'))),
     'polices embarquées chargées (hors ligne)',
   );
   check(await page.evaluate(() => window.Capacitor?.isNativePlatform() && document.documentElement.classList.contains('natif')), 'pont natif Capacitor actif');

@@ -1,5 +1,3 @@
-import '@fontsource/fraunces/600.css';
-import '@fontsource/fraunces/800.css';
 import '@fontsource/nunito/600.css';
 import '@fontsource/nunito/800.css';
 import { Sound } from './audio/audio';

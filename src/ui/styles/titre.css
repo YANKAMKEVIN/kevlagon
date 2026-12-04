@@ -1,0 +1,61 @@
+/*
+ * Écran titre : le carnet de pêche ouvert, posé sur la peinture du lagon.
+ * La feuille (.feuille) est un décor qui ne prend aucun toucher ; le texte et les bouchons sont posés dessus.
+ */
+.title { position: absolute; inset: 0; display: flex; flex-direction: column; overflow-y: auto; touch-action: pan-y; padding: 24px; color: var(--ink); }
+/* Illustrations peintes : un voile d'encre très léger, la peinture reste le décor. */
+.art-bg { background-image: linear-gradient(180deg, rgba(31, 74, 92, 0.04) 0%, rgba(31, 74, 92, 0.3) 100%), var(--art); background-size: cover; background-position: center; }
+/* Les marges automatiques centrent sans jamais rogner le haut : sur un téléphone couché, l'écran défile. */
+.title-in { position: relative; margin: auto; width: min(470px, 100%); padding: 26px 34px 28px 58px; }
+.title-in > * { position: relative; z-index: 1; }
+.title-in > .feuille { position: absolute; z-index: 0; inset: 0; pointer-events: none; }
+
+.title-kicker { margin: 0 0 6px; font-family: var(--hand); font-weight: 400; font-size: 17px; line-height: 1.1; letter-spacing: 0.02em; color: var(--ink-soft); }
+/* Titre écrit à la main, calé à gauche, sur un coup de pinceau lagon. */
+.logo { width: fit-content; margin: 0 0 0 -10px; padding: 0 22px 6px 10px; font-family: var(--hand); font-weight: 400; font-size: clamp(56px, 20.5vw, 88px); line-height: 0.86; color: var(--ink); text-align: left; background: var(--wash-lagoon) left bottom / 100% 62% no-repeat; }
+.logo-la { display: block; font-size: 0.46em; line-height: 1; margin: 0 0 0.04em 0.08em; color: var(--coral-deep); }
+.tagline { margin: 12px 0 0; font-family: var(--hand); font-weight: 400; font-size: 20px; line-height: 1.2; color: var(--ink); }
+.title-head .specimen { width: fit-content; margin: 14px 4px 0 auto; transform: rotate(3deg); }
+.title-head .specimen .colle { margin: 0 auto 10px; transform: none; }
+.title-head .specimen canvas { width: 132px; }
+
+.menu { display: grid; gap: 12px; }
+.title-play { position: relative; width: min(320px, 100%); margin: 30px 0 0; }
+/* Flaque d'aquarelle sous le gros bouchon. */
+.title-play::before { content: ''; position: absolute; inset: -16px -8% -22px -10%; background: var(--wash-lagoon) center / 100% 100% no-repeat; pointer-events: none; }
+.title-more { margin-top: 28px; }
+.title-more .row { gap: 12px 30px; padding-left: 16px; }
+.credit { margin: 18px 0 0; font-size: 12px; line-height: 1.4; color: var(--ink-soft); }
+/* Au doigt, les raccourcis clavier n'ont rien à faire sur l'accueil : le premier niveau les apprend en jouant. */
+@media (pointer: coarse) { .title .credit { display: none; } }
+
+/* Téléphone debout : la page occupe le bas de la peinture, le gros bouchon est à 75 % de la hauteur, sous le pouce. */
+@media (orientation: portrait) and (min-height: 540px) {
+  .title.home .title-in { position: static; margin: 0; width: 100%; padding: 0; }
+  .title.home .title-in > .feuille { inset: calc(var(--safe-t) + 19%) 14px 5% 14px; }
+  .title.home .title-head { position: absolute; left: 68px; right: 30px; top: calc(var(--safe-t) + 19% + 22px); bottom: 34%; display: flex; flex-direction: column; }
+  /* Centré sur la partie écrite de la page (à droite de la reliure) : l'antenne du bouchon ne touche pas la spirale. */
+  .title.home .title-play { position: absolute; left: calc(50% + 14px); top: 75%; width: max(240px, min(290px, calc(100vw - 96px))); margin: 0; transform: translate(-50%, -50%); }
+  .title.home .title-more { position: absolute; left: 44px; right: 14px; top: calc(75% + 46px); margin: 0; }
+  .title.home .title-more .row { justify-content: center; gap: 12px 34px; padding: 0; }
+}
+/* Téléphone étroit : les petits bouchons se serrent sur une seule ligne. */
+@media (max-width: 350px) {
+  .title.home .title-more .row { gap: 12px 10px; }
+  .title.home .btn.quiet { padding: 6px 10px 6px 34px; font-size: 17px; }
+  .title.home .btn.quiet::before, .title.home .btn.quiet::after { content: none; }
+}
+/* Petits écrans : la prise collée laisse la place au titre. */
+@media (orientation: portrait) and (max-height: 700px) { .title-head .specimen { display: none; } }
+/* Téléphone couché : le titre à gauche, les bouchons à droite, sur la même page. */
+@media (max-height: 500px) {
+  .title { padding: 12px 24px; }
+  .title.home .title-in { width: min(700px, 100%); padding: 16px 26px 18px 56px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 0 24px; align-items: center; }
+  .title.home .title-head { grid-row: 1 / span 2; }
+  .logo { font-size: clamp(44px, 16vh, 68px); }
+  .tagline { margin-top: 8px; font-size: 18px; }
+  .title-head .specimen { display: none; }
+  .title-play { margin-top: 0; align-self: end; }
+  .title-more { margin-top: 22px; align-self: start; }
+  .credit { margin-top: 10px; }
+}
