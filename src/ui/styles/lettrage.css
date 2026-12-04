@@ -1,0 +1,8 @@
+/* Patrick Hand (Patrick Wagesreiter, licence OFL : voir fonts/PatrickHand-OFL.txt), sous-ensemble latin embarqué. */
+@font-face {
+  font-family: 'Patrick Hand';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/patrick-hand-latin-400.woff2') format('woff2');
+}
