@@ -39,10 +39,11 @@ describe('palette du carnet : lisibilité', () => {
       expect(contrast(token('ink'), bg), `encre sur lavis ${wash}`).toBeGreaterThanOrEqual(4.5);
     }
   });
-  it('les fenêtres qui défilent sur la mer ne peignent aucune image (lavis SVG réservés aux pages fixes)', () => {
+  it('les fenêtres qui défilent sur la mer : papier et tuile de spirale, sans lavis (réservés aux pages fixes)', () => {
     const panel = css.match(/\.panel\.page \{[^}]*\}/)?.[0] ?? '';
     expect(panel).toContain('var(--paper)');
-    expect(panel).not.toMatch(/--wash|url\(/);
+    expect(panel).toContain('var(--spirale)');
+    expect(panel).not.toMatch(/--wash|gradient/);
     for (const sel of ['.panel h2', '.hint', '.hold-list span', '.catch .reward', '.choice:has(input:checked)', '.card.legend']) {
       const rule = css.split('\n').find((l) => l.startsWith(`${sel} {`)) ?? '';
       expect(rule, sel).toMatch(/--marker-/);
@@ -61,6 +62,65 @@ describe('palette du carnet : lisibilité', () => {
     expect(css).not.toMatch(/backdrop-filter/);
     // L'encre reste lisible même si l'étiquette se posait sur le lagon clair (repère du rendu).
     expect(contrast(token('ink'), [...PALETTE.lagonLight])).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+/** Arguments de premier niveau d'une fonction CSS (les virgules dans calc() ou rgba() ne coupent pas). */
+const splitArgs = (body: string): string[] => {
+  const out: string[] = [];
+  let depth = 0;
+  let cur = '';
+  for (const ch of body) {
+    if (ch === '(') depth++;
+    if (ch === ')') depth--;
+    if (ch === ',' && depth === 0) {
+      out.push(cur.trim());
+      cur = '';
+    } else cur += ch;
+  }
+  out.push(cur.trim());
+  return out;
+};
+/** Tous les dégradés des feuilles du carnet, avec leur liste d'arrêts. */
+const gradients = (): { kind: string; args: string[] }[] => {
+  const found: { kind: string; args: string[] }[] = [];
+  const re = /((?:repeating-)?(?:linear|radial|conic)-gradient)\(/g;
+  for (let m = re.exec(css); m; m = re.exec(css)) {
+    let depth = 1;
+    let i = re.lastIndex;
+    for (; i < css.length && depth > 0; i++) depth += css[i] === '(' ? 1 : css[i] === ')' ? -1 : 0;
+    found.push({ kind: m[1]!, args: splitArgs(css.slice(re.lastIndex, i - 1)) });
+  }
+  return found;
+};
+/** Positions d'un arrêt : ce qui suit la couleur (« 0 40% », « calc(50% - 1px) »…). */
+const positions = (stop: string): string[] => {
+  const s = stop.replace(/^(?:rgba?|hsla?|var)\([^)]*\)\)?|^#[0-9a-fA-F]+|^[a-z]+/, '').trim();
+  return s ? (s.match(/calc\([^)]*\)|[^\s]+/g) ?? []) : [];
+};
+
+describe('motifs du carnet : rien que l’émulateur Android ne sache peindre', () => {
+  it('aucun dégradé répété : les motifs (spirale, ruban) sont de petites images SVG statiques', () => {
+    expect(gradients().filter((g) => g.kind.startsWith('repeating'))).toEqual([]);
+  });
+  it('aucun dégradé à arrêt franc (deux couleurs à la même position) : bandes, perles et anneaux sont en SVG', () => {
+    const francs: string[] = [];
+    for (const g of gradients()) {
+      // Le premier argument d'un dégradé peut être sa direction ou sa forme, pas un arrêt.
+      const stops = g.args.filter((a) => !/^(?:to |circle|ellipse|closest|farthest|at |-?[\d.]+deg)/.test(a));
+      let previous: string | undefined;
+      for (const stop of stops) {
+        const pos = positions(stop);
+        const first = pos[0];
+        if (first !== undefined && first === previous) francs.push(`${g.kind}(${g.args.join(', ')})`);
+        previous = pos[pos.length - 1];
+      }
+    }
+    expect(francs).toEqual([]);
+  });
+  it('les motifs SVG sont autonomes (aucune référence interne « url(#… ) », refusée par le contrôle de l’appli)', () => {
+    expect(css).not.toMatch(/url\(#|%23[a-z]+\)/i);
+    expect(css).toMatch(/--spirale: url\("data:image\/svg\+xml,/);
   });
 });
 

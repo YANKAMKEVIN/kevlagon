@@ -38,7 +38,7 @@
 
 /* Journal : les lettres d'Élio, pliées en quatre et scotchées dans le carnet. */
 .letters { display: grid; gap: 18px; padding: 10px 4px 6px 0; }
-.letter { position: relative; padding: 20px 22px; font-family: var(--hand); font-weight: 400; font-size: 19px; line-height: 1.4; color: var(--ink); background: linear-gradient(90deg, rgba(31, 74, 92, 0) calc(50% - 1px), rgba(31, 74, 92, 0.08) 50%, rgba(31, 74, 92, 0) calc(50% + 1px)), linear-gradient(180deg, rgba(31, 74, 92, 0) calc(50% - 1px), rgba(31, 74, 92, 0.08) 50%, rgba(31, 74, 92, 0) calc(50% + 1px)), var(--scrap); border-radius: 2px; box-shadow: 0 0 0 1px rgba(31, 74, 92, 0.16), 2px 3px 0 rgba(31, 74, 92, 0.18); transform: rotate(-0.6deg); }
+.letter { position: relative; padding: 20px 22px; font-family: var(--hand); font-weight: 400; font-size: 19px; line-height: 1.4; color: var(--ink); background: var(--pli) 0 0 / 100% 100% no-repeat, var(--scrap); border-radius: 2px; box-shadow: 0 0 0 1px rgba(31, 74, 92, 0.16), 2px 3px 0 rgba(31, 74, 92, 0.18); transform: rotate(-0.6deg); }
 .letter:nth-child(even) { transform: rotate(0.5deg); }
 .letter::before { content: ''; position: absolute; left: 50%; top: -8px; width: 60px; height: 15px; margin-left: -30px; background: rgba(242, 123, 91, 0.6); transform: rotate(-2deg); pointer-events: none; }
 .letter h3 { margin: 0 0 8px; font-weight: 400; font-size: 23px; color: var(--coral-deep); }
@@ -67,7 +67,7 @@
 .choice:has(input:checked) { background: var(--marker-lagoon); }
 /* Case à cocher : un petit bouchon vu de dessus, perle corail quand il est choisi. */
 .choice input { appearance: none; -webkit-appearance: none; flex: none; width: 24px; height: 24px; margin: 1px 0 0; border-radius: 50%; border: 2px solid var(--ink); background: var(--scrap); cursor: pointer; }
-.choice input:checked { background: radial-gradient(circle closest-side, var(--coral) 0 46%, var(--ink) 46% 62%, var(--scrap) 62%); }
+.choice input:checked { background: var(--case) center / 100% 100% no-repeat var(--scrap); }
 .choice input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 /* Manette : aucun événement clavier, le navigateur ne montrerait pas le focus ; on le montre nous-mêmes. */
 html.pad button:focus, html.pad .choice input:focus { outline: 3px solid var(--ink); outline-offset: 3px; }
