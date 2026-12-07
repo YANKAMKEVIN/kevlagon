@@ -35,5 +35,5 @@ export function specimen(f: FishSpecies, cssWidth: number): HTMLElement {
   return fig;
 }
 
-/** Corps d'un gros bouchon : c'est lui qui danse, le bouton autour reste immobile (cible tactile stable). */
+/** Corps d'un gros bouchon : sur l'accueil c'est lui qui danse, le bouton autour reste immobile (cible tactile stable). */
 export const flotte = (label: string): string => `<span class="flotte">${label}</span>`;

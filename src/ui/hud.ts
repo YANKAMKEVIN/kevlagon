@@ -25,7 +25,7 @@ export class Hud {
   private hold = el('span', 'chip');
   private zone = el('span', 'chip zone');
   private action: HTMLButtonElement;
-  /** Corps du bouchon : il porte le libellé et danse, le bouton autour reste immobile. */
+  /** Corps du bouchon : il porte le libellé ; immobile en mer (aucune animation d'habillage pendant la partie). */
   private float = el('span', 'flotte');
   private reel = el('div', 'reel hidden');
   private tension = el('b');

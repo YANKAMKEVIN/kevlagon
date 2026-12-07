@@ -51,20 +51,33 @@ test.describe('carnet de pêche', () => {
     expect(go.x + go.width).toBeLessThanOrEqual(A17.width - 14);
   });
 
-  test('en mer : étiquettes de papier, bouchons de 48 px, le flotteur danse mais pas la cible', async ({ page }) => {
+  test('en mer : étiquettes de papier, bouchons de 48 px, habillage immobile et sans ombre floue', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/?hour=9');
+    // Sur l'accueil, le flotteur du gros bouchon danse ; le bouton autour, la cible, ne bouge pas.
+    const title = await page.locator('.title .btn.big').evaluate((e) => ({
+      button: getComputedStyle(e).animationName,
+      float: getComputedStyle(e.querySelector('.flotte')!).animationName,
+    }));
+    expect(title).toEqual({ button: 'none', float: 'danse' });
     await page.getByRole('button', { name: /Lever l’ancre|Nouvelle partie/ }).click();
     await page.getByRole('button', { name: 'Hisser la voile' }).click();
     await expect(page.locator('.action')).toHaveText('Accoster');
     expect(await small(page, '.hud button, .action')).toEqual([]);
     expect(await page.locator('.hud .chip').first().evaluate((e) => getComputedStyle(e).fontFamily)).toContain('Patrick Hand');
-    const anim = await page.locator('.action').evaluate((e) => ({
-      button: getComputedStyle(e).animationName,
-      float: getComputedStyle(e.querySelector('.flotte')!).animationName,
-    }));
-    expect(anim.button).toBe('none');
-    expect(anim.float).toBe('danse');
+    // En partie, l'habillage ne coûte rien à chaque image (émulateur Android sans carte graphique) :
+    // aucune animation sur le HUD ni sur le gros bouchon, et aucune ombre floue au-dessus de la mer.
+    const cost = await page.evaluate(() => {
+      const hud = [...document.querySelectorAll('.hud, .action')];
+      const anims = hud.flatMap((e) => e.getAnimations({ subtree: true }).map((a) => (a as CSSAnimation).animationName ?? 'transition'));
+      const blur = [...document.querySelectorAll('.hud *, .action, .action *')]
+        .flatMap((e) => [getComputedStyle(e).boxShadow, getComputedStyle(e, '::before').boxShadow, getComputedStyle(e, '::after').boxShadow])
+        .filter((v) => v !== 'none')
+        .flatMap((v) => v.split(/,(?![^(]*\))/))
+        .filter((one) => (one.replace(/rgba?\([^)]*\)/, '').match(/-?[\d.]+px/g) ?? [])[2] !== '0px' && (one.match(/-?[\d.]+px/g) ?? []).length >= 3);
+      return { anims, blur };
+    });
+    expect(cost).toEqual({ anims: [], blur: [] });
   });
 
   test('mouvements réduits : le bouchon ne danse plus', async ({ page }) => {
