@@ -128,7 +128,11 @@ jobs:
         if: always()
         run: |
           tail -n 200 "$RUNNER_TEMP/memoire-hote.log" || true
-          sudo dmesg -T | grep -iE "out of memory|oom|killed process" | tail -n 20 || true
+          sudo dmesg -T | grep -iE "out of memory|oom|killed process|segfault|general protection|trap" | tail -n 20 || true
+          # L'émulateur a-t-il planté (vidage de son gestionnaire de plantages, ou du système) ?
+          ls -laR /tmp/android-runner 2>/dev/null | tail -n 40 || true
+          ls -la /var/crash /var/lib/systemd/coredump 2>/dev/null || true
+          coredumpctl list --no-pager 2>/dev/null | tail -n 5 || true
       - name: Captures et journal
         if: always()
         uses: actions/upload-artifact@v4
