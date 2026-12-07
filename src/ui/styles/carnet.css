@@ -13,6 +13,16 @@
   box-shadow: 3px 3px 0 var(--paper-shade), 6px 6px 0 #d6cbb0, 11px 13px 0 rgba(8, 30, 40, 0.34);
 }
 
+/* Une fenêtre qui défile au-dessus de la mer reste simple à peindre : spirale, marge et papier,
+   sans lavis en image (les lavis restent sur les pages fixes de l'accueil et de l'histoire). */
+.panel.page {
+  background:
+    radial-gradient(circle at 15px 13px, var(--deep) 0 3.4px, rgba(31, 74, 92, 0.3) 3.4px 4.4px, rgba(31, 74, 92, 0) 4.8px) 0 0 / 30px 26px repeat-y,
+    linear-gradient(180deg, rgba(109, 133, 145, 0) 11px, #c9d3d6 11px 12px, #6d8591 12px 14.5px, rgba(109, 133, 145, 0) 14.5px) 0 0 / 14px 26px repeat-y,
+    linear-gradient(90deg, rgba(242, 123, 91, 0) 33px, rgba(242, 123, 91, 0.5) 33px 34.2px, rgba(242, 123, 91, 0) 34.2px),
+    var(--paper);
+}
+
 /* Fenêtres : une page du carnet posée sur la mer. */
 .veil { position: absolute; inset: 0; background: rgba(20, 52, 66, 0.5); display: grid; place-items: center; padding: 16px; animation: fade 0.2s ease-out; }
 @keyframes fade { from { opacity: 0; } }
@@ -21,7 +31,7 @@
 .panel:focus, .title:focus { outline: none; }
 @keyframes rise { from { transform: translateY(24px); opacity: 0; } }
 /* Titre de page : écrit à la main sur un coup de pinceau. */
-.panel h2 { width: fit-content; max-width: 100%; margin: 0 0 6px -8px; padding: 2px 16px 4px 8px; font-family: var(--hand); font-weight: 400; font-size: 34px; line-height: 1.05; color: var(--ink); background: var(--wash-lagoon) center / 100% 100% no-repeat; }
+.panel h2 { width: fit-content; max-width: 100%; margin: 0 0 6px -8px; padding: 2px 16px 4px 8px; font-family: var(--hand); font-weight: 400; font-size: 34px; line-height: 1.05; color: var(--ink); background: var(--marker-lagoon); }
 .panel .sub { color: var(--ink-soft); margin: 0 0 14px; font-size: 14px; }
 .panel .sub b { color: var(--ink); }
 /* Pied collant : le bas de la page reste lisible quand elle défile (la reliure, à gauche, n'est pas recouverte). */
@@ -47,7 +57,7 @@
 .specimen figcaption small { display: block; font-size: 15px; color: var(--ink-soft); }
 
 /* Note de marge (« Piste : ») : un lavis, pas une bulle. */
-.hint { margin-top: 14px; padding: 12px 18px 14px 16px; font-size: 14px; line-height: 1.45; color: var(--ink); background: var(--wash-lagoon) center / 100% 100% no-repeat; }
+.hint { margin-top: 14px; padding: 12px 18px 14px 16px; font-size: 14px; line-height: 1.45; color: var(--ink); background: var(--marker-lagoon); }
 .hint b { font-family: var(--hand); font-weight: 400; font-size: 18px; color: var(--ink); }
 
 @media (max-width: 560px) {

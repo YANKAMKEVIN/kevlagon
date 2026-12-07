@@ -39,6 +39,15 @@ describe('palette du carnet : lisibilité', () => {
       expect(contrast(token('ink'), bg), `encre sur lavis ${wash}`).toBeGreaterThanOrEqual(4.5);
     }
   });
+  it('les fenêtres qui défilent sur la mer ne peignent aucune image (lavis SVG réservés aux pages fixes)', () => {
+    const panel = css.match(/\.panel\.page \{[^}]*\}/)?.[0] ?? '';
+    expect(panel).toContain('var(--paper)');
+    expect(panel).not.toMatch(/--wash|url\(/);
+    for (const sel of ['.panel h2', '.hint', '.hold-list span', '.catch .reward', '.choice:has(input:checked)', '.card.legend']) {
+      const rule = css.split('\n').find((l) => l.startsWith(`${sel} {`)) ?? '';
+      expect(rule, sel).toMatch(/--marker-/);
+    }
+  });
   it('jamais de blanc sur le corail : brun sombre, 4,5:1 au moins', () => {
     expect(contrast(token('on-coral'), token('coral'))).toBeGreaterThanOrEqual(4.5);
     expect(css).not.toMatch(/\.action\.pulse[^}]*color:\s*#fff\b/);
