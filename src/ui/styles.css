@@ -1,3 +1,14 @@
-/* ESSAI CI (temporaire, sera annulé) : feuille de style de main, police Patrick Hand déclarée. */
+/*
+ * Habillage de La Veilleuse : un carnet de pêche à l'aquarelle.
+ * Chaque feuille ci-dessous tient un seul sujet ; les jetons (couleurs, papier) sont dans jetons.css.
+ */
 @import './styles/lettrage.css';
-@import './styles/essai-main.css';
+@import './styles/jetons.css';
+@import './styles/base.css';
+@import './styles/bouchons.css';
+@import './styles/hud.css';
+@import './styles/carnet.css';
+@import './styles/pages.css';
+@import './styles/titre.css';
+@import './styles/guide.css';
+@import './styles/ecrans.css';
