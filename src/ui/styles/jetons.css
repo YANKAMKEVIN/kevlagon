@@ -24,8 +24,8 @@
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-l: env(safe-area-inset-left, 0px);
   --safe-r: env(safe-area-inset-right, 0px);
-  /* Ombre portée d'un objet posé sur la mer. */
-  --drop: 0 3px 0 rgba(20, 52, 66, 0.28), 0 8px 18px rgba(12, 40, 54, 0.3);
+  /* Ombre portée d'un objet posé sur la mer : nette, sans flou (peu coûteuse en rendu logiciel). */
+  --drop: 0 3px 0 rgba(20, 52, 66, 0.28), 3px 7px 0 rgba(12, 40, 54, 0.24);
   /* Grain du papier aquarelle : deux trames de fibres très pâles. */
   --grain: repeating-linear-gradient(0deg, rgba(31, 74, 92, 0.025) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(150, 120, 70, 0.035) 0 1px, transparent 1px 4px);
   /* Lavis : trois passes de pinceau superposées, bords irréguliers (SVG sans identifiant interne). */

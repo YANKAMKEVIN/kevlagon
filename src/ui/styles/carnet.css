@@ -9,7 +9,8 @@
     var(--wash-coral) left -30px bottom -50px / 240px 120px no-repeat,
     radial-gradient(130% 100% at 50% 40%, rgba(160, 130, 80, 0) 62%, rgba(160, 130, 80, 0.16)),
     var(--grain), var(--paper);
-  box-shadow: 3px 3px 0 var(--paper-shade), 6px 6px 0 #d6cbb0, 0 22px 50px rgba(8, 30, 40, 0.5);
+  /* Pages du dessous puis ombre nette sur la mer : aucun flou (une ombre floue sur ces coins inégaux est très lente en rendu logiciel). */
+  box-shadow: 3px 3px 0 var(--paper-shade), 6px 6px 0 #d6cbb0, 11px 13px 0 rgba(8, 30, 40, 0.34);
 }
 
 /* Fenêtres : une page du carnet posée sur la mer. */
