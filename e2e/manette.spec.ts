@@ -105,6 +105,9 @@ test('bouteille ramassée à la manette ; X ouvre le journal et efface la pastil
   await withSave(page, { boat: { x: 65.5 * 32, y: 59.5 * 32, angle: 0 } });
   await plugPad(page);
   await page.reload();
+  // Attendre que le jeu ait démarré après le rechargement (sinon l'état de test n'existe pas encore).
+  await expect(page.getByRole('heading', { name: 'La Veilleuse' })).toBeVisible();
+  await page.waitForFunction(() => ((window as unknown as { __kevlagon?: { frames: number } }).__kevlagon?.frames ?? 0) > 0);
   await connectPad(page);
   await tap(page, BTN.A);
   expect(await focused(page)).toBe('Continuer');
