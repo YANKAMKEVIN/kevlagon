@@ -54,12 +54,14 @@ test.describe('carnet de pêche', () => {
   test('en mer : étiquettes de papier, bouchons de 48 px, habillage immobile et sans ombre floue', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/?hour=9');
-    // Sur l'accueil, le flotteur du gros bouchon danse ; le bouton autour, la cible, ne bouge pas.
+    // Sur l'accueil, avec un pointeur qui survole, le flotteur du gros bouchon danse ; le bouton autour,
+    // la cible, ne bouge pas. Sur un téléphone, rien ne tourne en boucle.
     const title = await page.locator('.title .btn.big').evaluate((e) => ({
       button: getComputedStyle(e).animationName,
       float: getComputedStyle(e.querySelector('.flotte')!).animationName,
+      hover: matchMedia('(hover: hover)').matches,
     }));
-    expect(title).toEqual({ button: 'none', float: 'danse' });
+    expect(title).toEqual({ button: 'none', float: title.hover ? 'danse' : 'none', hover: title.hover });
     await page.getByRole('button', { name: /Lever l’ancre|Nouvelle partie/ }).click();
     await page.getByRole('button', { name: 'Hisser la voile' }).click();
     await expect(page.locator('.action')).toHaveText('Accoster');
