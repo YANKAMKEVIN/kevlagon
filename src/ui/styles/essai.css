@@ -1,0 +1,21 @@
+/* ESSAI CI (temporaire, sera annulé) : réunion des deux essais précédents, sans transition des bouchons. */
+.page {
+  background:
+    linear-gradient(90deg, rgba(242, 123, 91, 0) 33px, rgba(242, 123, 91, 0.5) 33px 34.2px, rgba(242, 123, 91, 0) 34.2px),
+    var(--wash-lagoon) right -70px top -46px / 260px 130px no-repeat,
+    var(--wash-coral) left -30px bottom -50px / 240px 120px no-repeat,
+    var(--paper);
+}
+.panel.page { background: linear-gradient(90deg, rgba(242, 123, 91, 0) 33px, rgba(242, 123, 91, 0.5) 33px 34.2px, rgba(242, 123, 91, 0) 34.2px), var(--paper); }
+.btn:not(.big)::before, .btn.big .flotte::before, .btn:not(.big)::after, .btn.big .flotte::after { background: var(--ink); }
+.icon-btn, .close, .stick i { background-image: none; }
+.choice input:checked { background: var(--coral); }
+.ruban { background: rgba(59, 167, 160, 0.6); }
+.ruban.b { background: rgba(242, 123, 91, 0.6); }
+.chip, .chip::before, .reel::before, .toast::before, .title-head .specimen, .ruban, .colle, .card, .card::before, .letter, .letter::before, .catch .badge { transform: none !important; }
+.toast { animation: none !important; }
+.coach-tip { transform: translateX(-50%) !important; }
+.coach[data-step='pecher'] .coach-tip { transform: none !important; }
+*, *::before, *::after { box-shadow: none !important; }
+:root { --wash-lagoon: linear-gradient(rgba(59, 167, 160, 0.25), rgba(59, 167, 160, 0.25)); --wash-coral: linear-gradient(rgba(242, 123, 91, 0.22), rgba(242, 123, 91, 0.22)); }
+.btn { transition: none; }
