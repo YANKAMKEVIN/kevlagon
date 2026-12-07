@@ -134,7 +134,7 @@ jobs:
           ls -la /var/crash /var/lib/systemd/coredump 2>/dev/null || true
           coredumpctl list --no-pager 2>/dev/null | tail -n 5 || true
           # Pile d'appels du plantage : quelle bibliothèque de rendu de l'émulateur est en cause.
-          sudo coredumpctl info --no-pager qemu-system-x86_64-headless 2>/dev/null | grep -vE "^ +#[0-9]+ +0x[0-9a-f]+ n/a" | head -n 120 || true
+          sudo coredumpctl info --no-pager 2>/dev/null | head -n 150 || true
       - name: Captures et journal
         if: always()
         uses: actions/upload-artifact@v4
