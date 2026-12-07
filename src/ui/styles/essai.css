@@ -1,0 +1,7 @@
+/* ESSAI CI (temporaire, sera annulé) : sans rotations, sans ombres, sans lavis en SVG. */
+.chip, .chip::before, .reel::before, .toast::before, .title-head .specimen, .ruban, .colle, .card, .card::before, .letter, .letter::before, .catch .badge { transform: none !important; }
+.toast { animation: none !important; }
+.coach-tip { transform: translateX(-50%) !important; }
+.coach[data-step='pecher'] .coach-tip { transform: none !important; }
+*, *::before, *::after { box-shadow: none !important; }
+:root { --wash-lagoon: linear-gradient(rgba(59, 167, 160, 0.25), rgba(59, 167, 160, 0.25)); --wash-coral: linear-gradient(rgba(242, 123, 91, 0.22), rgba(242, 123, 91, 0.22)); }
