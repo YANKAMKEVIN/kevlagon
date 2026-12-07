@@ -4,42 +4,46 @@ import type { GameState } from '../core/state';
 import { ENDING, INTRO } from '../core/story';
 import { fishSprite } from '../render/fishArt';
 import { backdrop, banner, preloadArt } from './art';
+import { colle, feuille, flotte, specimen } from './carnet';
 import { button, el, esc, fmtSize } from './dom';
 import type { Overlay } from './overlay';
 
 const DPR = (): number => Math.min(2, window.devicePixelRatio || 1);
 
+/** Espèce collée sur la page d'accueil : toujours la même (rien d'aléatoire dans l'habillage). */
+const COVER_FISH = 'clown';
+
 /**
- * Écran titre : un seul gros bouton d'action sous le pouce (« Continuer » ou « Lever l’ancre »),
- * le reste en boutons discrets en dessous.
+ * Écran titre : le carnet de pêche ouvert devant la peinture. Un seul gros bouchon sous le pouce
+ * (« Continuer » ou « Lever l’ancre »), le reste en petits bouchons en dessous.
  */
 export function openTitle(ov: Overlay, canContinue: boolean, onContinue: () => void, onNew: () => void, onSettings?: () => void): void {
-  const box = el('div', 'title');
+  const box = el('div', 'title home');
   backdrop(box, 'titre', 'titre_portrait');
   preloadArt();
-  const inner = el('div');
+  const inner = el('div', 'title-in');
   const head = el('div', 'title-head');
   const logo = el('h1', 'logo', '<span class="logo-la" aria-hidden="true">La</span><span aria-hidden="true">Veilleuse</span>');
   logo.setAttribute('aria-label', 'La Veilleuse');
-  head.append(logo, el('p', 'tagline', 'Pêche paisible, archipel mystérieux, phare éteint.'));
+  head.append(el('p', 'title-kicker', 'Carnet de pêche · Lagon-Clair'), logo, el('p', 'tagline', 'Pêche paisible, archipel mystérieux, phare éteint.'), specimen(getFish(COVER_FISH), 132));
   const play = el('div', 'menu title-play');
   play.append(canContinue
-    ? button('Continuer', 'btn primary big', () => { ov.close(true); onContinue(); })
-    : button('Lever l’ancre', 'btn primary big', () => { ov.close(true); onNew(); }));
+    ? button(flotte('Continuer'), 'btn primary big', () => { ov.close(true); onContinue(); })
+    : button(flotte('Lever l’ancre'), 'btn primary big', () => { ov.close(true); onNew(); }));
   const more = el('div', 'title-more');
-  const quiet = el('div', 'row center');
+  const quiet = el('div', 'row');
   if (canContinue) quiet.append(button('Nouvelle partie', 'btn quiet', () => { ov.close(true); onNew(); }));
   if (onSettings) quiet.append(button('Réglages', 'btn quiet', () => { ov.close(true); onSettings(); }));
-  more.append(quiet, el('p', 'credit', 'Clavier : flèches ou ZQSD, Espace · Tactile : glisse pour naviguer, gros bouton pour agir'));
-  inner.append(head, play, more);
+  more.append(quiet, el('p', 'credit', 'Clavier : flèches ou ZQSD, Espace · Tactile : glisse pour naviguer, gros bouchon pour agir'));
+  inner.append(feuille(), head, play, more);
   box.append(inner);
   ov.show('title', box, undefined, false);
 }
 
 export function openStory(ov: Overlay, name: string, lines: readonly string[], cta: string, extra: HTMLElement | null, onDone: () => void): void {
-  const box = el('div', `title ${name === 'ending' ? 'ending' : ''}`);
+  const box = el('div', `title recit ${name === 'ending' ? 'ending' : ''}`);
   backdrop(box, name === 'ending' ? 'fin' : 'phare');
-  const inner = el('div');
+  const inner = el('div', 'title-in');
   const story = el('div', 'story');
   lines.forEach((l, i) => {
     const p = el('p');
@@ -47,7 +51,7 @@ export function openStory(ov: Overlay, name: string, lines: readonly string[], c
     p.style.animationDelay = `${i * 0.9}s`;
     story.append(p);
   });
-  inner.append(story);
+  inner.append(feuille(), story);
   if (extra) inner.append(extra);
   const go = button(cta, 'btn primary', () => ov.close());
   const menu = el('div', 'menu');
@@ -73,7 +77,7 @@ export function openCatch(ov: Overlay, s: GameState, fishId: string, sizeCm: num
   if (isNew) items.push(el('span', 'badge', '★ Nouvelle espèce'));
   else if (record) items.push(el('span', 'badge', '▲ Nouveau record'));
   items.push(el('h2', '', esc(f.name)));
-  items.push(f.legendary ? banner('opaline', 'hero') : fishSprite(f, Math.round(300 * DPR())));
+  items.push(colle(f.legendary ? banner('opaline', 'hero') : fishSprite(f, Math.round(260 * DPR()))));
   const stats = el('div', 'stats');
   stats.innerHTML = `<span><b>${fmtSize(sizeCm)}</b>taille</span>${f.legendary ? '' : `<span><b>${sellValue(fishId, sizeCm)}</b>pièces</span>`}`;
   items.push(stats, el('p', 'perf', esc(performanceLine(s, fishId, sizeCm, isNew, record))));
@@ -86,7 +90,7 @@ export function openCatch(ov: Overlay, s: GameState, fishId: string, sizeCm: num
   });
   box.append(...items);
   const foot = el('div', 'row panel-foot center');
-  foot.append(button('Super !', 'btn primary', () => ov.close()));
+  foot.append(button('Coller au carnet', 'btn primary', () => ov.close()));
   ov.panel('catch', [box, foot], onClose);
 }
 

@@ -26,16 +26,29 @@ Le phare de l’île Brume s’est éteint et son gardien, Élio, a disparu en l
 - **Échec court** : la bulle dit ce qui s’est passé et la règle à retenir ; le gros bouton affiche « Relancer » et relance la ligne en un toucher.
 - **Lisibilité** : plus de texte blanc sur l’or ou le corail (brun sombre, 4,5:1 au moins), cale pleine écrite en toutes lettres, paliers d’amélioration pleins ou creux (pas seulement colorés). `tests/palette.test.ts` vérifie contrastes et écarts de couleur en protanopie, deutéranopie et tritanopie ; `e2e/grille.spec.ts` mesure l’accueil, les touchers, le premier geste (moins de 10 s), les contrastes et les cibles de 44 px.
 
+## Carnet de pêche à l’aquarelle (1.4.0)
+
+L’interface n’est plus un panneau sombre posé sur l’illustration : c’est le **carnet de pêche** du joueur.
+
+- **Matière** : papier aquarelle à spirale (marge rose, lavis lagon et corail), ruban adhésif, choses collées. Tout est dessiné en CSS (dégradés, SVG encodés), aucune image ajoutée.
+- **Lettrage** : Patrick Hand (OFL), écriture à la main, embarquée dans `src/ui/fonts/` avec sa licence ; Nunito reste pour les textes longs.
+- **Boutons** : des bouchons de pêche. Fuseau couché à calotte corail (action) ou lagon, antenne et émerillon ; gros bouchon rond en mer ; bouchons vus de dessus pour les outils, la fermeture, le joystick et les cases des réglages. Cibles de 48 px au moins.
+- **Verbe** : « Lever l’ancre » reste le verbe d’accueil ; une prise se range avec « Coller au carnet ».
+- **Mouvement** : sur l’accueil, avec une souris, le flotteur du gros bouchon danse doucement sur l’eau (le bouton autour ne bouge pas, la cible reste stable), avec un rond dans l’eau ; sur un téléphone, il reste posé dans son rond d’eau. En mer, le bouchon d’action reste posé dans son rond d’eau, immobile : pendant la partie, l’habillage n’anime rien et n’a aucune ombre floue (l’émulateur Android et les petits téléphones dessinent sans carte graphique). Rien ne bouge en mouvements réduits.
+- **Prises collées et annotées** : le poisson-clown de l’accueil, la photo du port et du phare, chaque espèce du bestiaire et chaque prise sont collés au ruban, légendés à la main ; les lettres d’Élio sont pliées et scotchées.
+- **HUD** : étiquettes de papier scotchées (pièces, heure, cale), bande de moulinet dont les lavis se découvrent (transform seul), petits mots scotchés à la place des bulles, consigne du premier geste au pinceau.
+- Palette : lagon #3BA7A0, corail #F27B5B, papier #F6F1E4, encre #1F4A5C (`tests/palette.test.ts` vérifie les contrastes sur le papier et le daltonisme ; `e2e/carnet.spec.ts` le verbe, la police embarquée, les cibles et le repos).
+
 ## Commandes
 
 | | Ordinateur | Mobile | Manette |
 |---|---|---|---|
 | Naviguer | Flèches, ZQSD ou WASD, ou clic maintenu | Glisser n’importe où (joystick) | Stick gauche ou croix |
-| Agir / mouliner | Espace (maintenir pour mouliner) | Gros bouton doré | A (maintenir pour mouliner) |
+| Agir / mouliner | Espace (maintenir pour mouliner) | Gros bouchon, en bas à droite | A (maintenir pour mouliner) |
 | Bestiaire, journal, son, pause | B, J, M, Échap | Boutons en haut à droite | Y, X, —, Start |
 | Menus | Tab (reste dans la fenêtre ouverte), Entrée, flèches, Échap | Toucher | Croix ou stick, A valide, B revient, Start reprend |
 
-Avec la manette, la fenêtre qui s’ouvre met son bouton principal en avant (contour doré) ; un bouton encore tenu en changeant d’écran n’agit qu’après avoir été relâché.
+Avec la manette, la fenêtre qui s’ouvre met son bouton principal en avant (contour à l’encre) ; un bouton encore tenu en changeant d’écran n’agit qu’après avoir été relâché.
 
 ## À décider par Kevin
 

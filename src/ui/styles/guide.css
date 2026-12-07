@@ -1,0 +1,16 @@
+/* Main fantôme du premier geste : voile percé autour de la cible, main et consigne au pinceau. */
+.coach { position: absolute; inset: 0; --x: 50vw; --y: 50vh; }
+.coach[hidden] { display: none; }
+.coach-veil { position: absolute; inset: 0; background: radial-gradient(circle at var(--x) var(--y), rgba(20, 52, 66, 0) 0 var(--r, 96px), rgba(20, 52, 66, 0.58) calc(var(--r, 96px) + 36px)); }
+.coach[data-step='pecher'] { --r: 66px; }
+.coach-hand { position: absolute; left: var(--x); top: var(--y); width: 64px; height: 64px; margin: -7px 0 0 -29px; }
+.coach-hand svg { display: block; fill: var(--scrap); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.coach[data-step='naviguer'] .coach-hand { animation: coach-drag 1.8s ease-in-out infinite; }
+.coach[data-step='pecher'] .coach-hand { margin: 12px 0 0 -24px; animation: coach-tap 1.1s ease-in-out infinite; }
+@keyframes coach-drag { 0% { transform: translateY(10px); opacity: 0; } 15% { opacity: 1; transform: translateY(10px) scale(0.92); } 75% { transform: translateY(110px) scale(0.92); opacity: 1; } 100% { transform: translateY(110px); opacity: 0; } }
+@keyframes coach-tap { 0%, 100% { transform: translate(6px, 10px); } 50% { transform: translate(0, 0) scale(0.9); } }
+/* Consigne : un coup de pinceau à l'encre, écrit en clair dessus (ni bulle, ni crème). */
+.coach-tip { position: absolute; left: 50%; top: calc(var(--y) + 170px); transform: translateX(-50%) rotate(-1.4deg); width: max-content; max-width: min(340px, calc(100vw - 32px)); margin: 0; padding: 9px 20px 11px; font-family: var(--hand); font-weight: 400; font-size: 21px; line-height: 1.15; text-align: center; color: var(--paper); background: var(--ink); border-radius: 16px 34px 14px 30px / 30px 14px 34px 16px; box-shadow: 4px 3px 0 rgba(59, 167, 160, 0.75); }
+.coach[data-step='pecher'] .coach-tip { left: auto; right: calc(16px + var(--safe-r)); top: auto; bottom: calc(158px + var(--safe-b)); transform: rotate(-1.4deg); }
+html.calm .coach-hand { animation: none !important; transform: translateY(40px); }
+html.calm .coach[data-step='pecher'] .coach-hand { transform: none; }

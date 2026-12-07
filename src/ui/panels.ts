@@ -8,6 +8,7 @@ import type { UpgradeKind } from '../core/types';
 import { ZONE_LABEL, type World } from '../core/world';
 import { fishSprite } from '../render/fishArt';
 import { banner } from './art';
+import { colle } from './carnet';
 import { button, el, esc, fmtSize } from './dom';
 import { ICON } from './icons';
 import type { Overlay } from './overlay';
@@ -42,7 +43,7 @@ export function openPort(ov: Overlay, s: GameState, run: (c: PortCommand) => voi
     actions.append(rest, button('Reprendre la mer', 'btn primary', () => ov.close()));
     const sellRow = el('div', 'row');
     sellRow.append(sell);
-    return [banner('port'), head, hold, sellRow, ups, actions];
+    return [colle(banner('port'), 'photo'), head, hold, sellRow, ups, actions];
   };
   const panel = ov.panel('port', [], onLeave);
   const refresh = (): void => {
@@ -109,7 +110,7 @@ function openFishDetail(ov: Overlay, s: GameState, f: FishSpecies): void {
   const e = s.bestiary[f.id];
   const box = el('div', 'detail');
   box.append(el('h2', '', esc(f.name)));
-  box.append(fishSprite(f, Math.round(320 * DPR())));
+  box.append(colle(fishSprite(f, Math.round(300 * DPR()))));
   box.append(el('p', '', `<i>« ${esc(f.lore)} »</i>`));
   box.append(el('p', 'sub', `${ZONE_LABEL[f.zone]} · ${f.time === 'toujours' ? 'jour et nuit' : f.time} · ${fmtSize(f.sizeCm[0])} à ${fmtSize(f.sizeCm[1])}`));
   if (e) box.append(el('p', '', `Record : <b>${fmtSize(e.bestCm)}</b> · pêché ${e.count} fois`));
@@ -133,7 +134,7 @@ export function openJournal(ov: Overlay, s: GameState, w: World): void {
     if (f) list.prepend(letterNode(i));
   });
   const hint = el('div', 'hint', `<b>Piste :</b> ${esc(journalHint(s.bottles, legendReady(s, w), s.ended))}`);
-  ov.panel('journal', [banner('phare'), head, hint, list]);
+  ov.panel('journal', [colle(banner('phare'), 'photo'), head, hint, list]);
 }
 
 export function openLetter(ov: Overlay, index: number, onClose: () => void): void {
@@ -143,5 +144,5 @@ export function openLetter(ov: Overlay, index: number, onClose: () => void): voi
   const ok = button('Ranger dans le journal', 'btn primary', () => ov.close());
   const row = el('div', 'row panel-foot');
   row.append(ok);
-  ov.panel('letter', [banner('phare'), head, letterNode(index), hint, row], onClose);
+  ov.panel('letter', [colle(banner('phare'), 'photo'), head, letterNode(index), hint, row], onClose);
 }

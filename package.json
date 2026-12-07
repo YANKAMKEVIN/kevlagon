@@ -1,6 +1,6 @@
 {
   "name": "kevlagon",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "description": "La Veilleuse : pêche paisible et exploration d'un archipel mystérieux.",
   "type": "module",
@@ -40,7 +40,6 @@
     "@capacitor/app": "8.1.2",
     "@capacitor/core": "8.6.3",
     "@capacitor/ios": "8.6.3",
-    "@fontsource/fraunces": "5.3.0",
     "@fontsource/nunito": "5.3.0"
   }
 }

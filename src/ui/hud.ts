@@ -17,7 +17,7 @@ export interface HudHandlers {
   actionUp(): void;
 }
 
-/** Interface en jeu : pièces, heure, cale, boutons et jauges de pêche. */
+/** Interface en jeu : étiquettes (pièces, heure, cale), bouchons et bande du moulinet. */
 export class Hud {
   readonly root = el('div');
   private coins = el('span', 'chip');
@@ -25,6 +25,8 @@ export class Hud {
   private hold = el('span', 'chip');
   private zone = el('span', 'chip zone');
   private action: HTMLButtonElement;
+  /** Corps du bouchon : il porte le libellé ; immobile en mer (aucune animation d'habillage pendant la partie). */
+  private float = el('span', 'flotte');
   private reel = el('div', 'reel hidden');
   private tension = el('b');
   private distance = el('b');
@@ -58,6 +60,7 @@ export class Hud {
     this.action = el('button', 'action');
     this.action.type = 'button';
     this.action.setAttribute('aria-label', 'Action (Espace)');
+    this.action.append(this.float);
     const down = (e: Event): void => {
       e.preventDefault();
       this.action.classList.add('held');
@@ -121,7 +124,7 @@ export class Hud {
     } else if (s.mode === 'sail') {
       label = ACTION_LABEL[contextAction(s, this.world)];
     }
-    if (a.textContent !== label) a.textContent = label;
+    if (this.float.textContent !== label) this.float.textContent = label;
     a.classList.toggle('hidden', !label);
     a.classList.toggle('pulse', pulse);
   }
@@ -131,8 +134,9 @@ export class Hud {
     const show = s.mode === 'fish' && f.phase === 'reeling';
     this.reel.classList.toggle('hidden', !show);
     if (f.phase !== 'reeling') return;
-    this.tension.style.width = `${Math.min(100, f.tension * 100)}%`;
-    this.distance.style.width = `${Math.max(0, (1 - f.distance) * 100)}%`;
+    // Le cache glisse vers la droite et découvre le lavis : transform seul, pas de largeur animée.
+    this.tension.style.transform = `translateX(${Math.min(100, f.tension * 100).toFixed(1)}%)`;
+    this.distance.style.transform = `translateX(${Math.max(0, (1 - f.distance) * 100).toFixed(1)}%)`;
     this.reel.classList.toggle('danger', f.tension > 0.82);
     const txt = f.surge > 0 ? 'Il tire ! Relâche…' : f.tension > 0.82 ? 'La ligne va casser !' : 'Maintiens pour mouliner, relâche pour souffler';
     if (this.reelLabel.dataset.t !== txt) {

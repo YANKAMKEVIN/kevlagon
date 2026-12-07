@@ -98,6 +98,18 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Relevé de la mémoire pendant le parcours (diagnostic)
+        # Toutes les 5 s : mémoire de l'hôte, plus gros processus (l'émulateur), mémoire d'Android et
+        # de l'appli (dont la mémoire graphique). Si l'émulateur meurt en plein parcours, ce relevé
+        # dit si la mémoire s'emballait, et où.
+        run: |
+          nohup bash -c 'ADB="$ANDROID_HOME/platform-tools/adb"; while :; do
+            echo "== $(date -u +%T)"; free -m | sed -n "2,3p"; ps -eo rss=,pcpu=,comm= --sort=-rss | head -3
+            if timeout 5 "$ADB" -s emulator-5554 get-state >/dev/null 2>&1; then
+              timeout 8 "$ADB" -s emulator-5554 shell "dumpsys meminfo | grep -E \"RAM:\"; dumpsys meminfo dev.kevin.kevlagon | grep -E \"Graphics|GL mtrack|EGL mtrack|TOTAL PSS\"" 2>&1 | sed "s/^/   /"
+            fi
+            sleep 5
+          done' > "$RUNNER_TEMP/memoire-hote.log" 2>&1 &
       - name: Démarrage de l'émulateur et parcours
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -112,6 +124,17 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: npm run mobile:test -- kevlagon-debug.apk
+      - name: Relevé de la mémoire (fin)
+        if: always()
+        run: |
+          tail -n 200 "$RUNNER_TEMP/memoire-hote.log" || true
+          sudo dmesg -T | grep -iE "out of memory|oom|killed process|segfault|general protection|trap" | tail -n 20 || true
+          # L'émulateur a-t-il planté (vidage de son gestionnaire de plantages, ou du système) ?
+          ls -laR /tmp/android-runner 2>/dev/null | tail -n 40 || true
+          ls -la /var/crash /var/lib/systemd/coredump 2>/dev/null || true
+          coredumpctl list --no-pager 2>/dev/null | tail -n 5 || true
+          # Pile d'appels du plantage : quelle bibliothèque de rendu de l'émulateur est en cause.
+          sudo coredumpctl info --no-pager 2>/dev/null | head -n 150 || true
       - name: Captures et journal
         if: always()
         uses: actions/upload-artifact@v4

@@ -24,6 +24,8 @@ test.describe('mobile tactile', () => {
 
   test('résolution plafonnée à 2× malgré un écran plus dense', async ({ page }) => {
     await page.goto('/?hour=9');
+    // Le canevas garde sa taille par défaut (300 × 150) tant que le jeu n'a pas démarré : on attend la première image.
+    await page.waitForFunction(() => ((window as unknown as { __kevlagon?: { frames: number } }).__kevlagon?.frames ?? 0) > 0);
     const r = await page.evaluate(() => {
       const c = document.getElementById('scene') as HTMLCanvasElement;
       return { dpr: window.devicePixelRatio, ratio: c.width / c.clientWidth };

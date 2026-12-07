@@ -1,0 +1,47 @@
+/* HUD en mer : étiquettes de papier scotchées, bande de moulinet, petits mots. */
+.hud { position: absolute; top: calc(10px + var(--safe-t)); left: calc(12px + var(--safe-l)); right: calc(12px + var(--safe-r)); display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; pointer-events: none; }
+.hud > * { pointer-events: auto; }
+.chips { display: flex; flex-wrap: wrap; gap: 9px; max-width: 70vw; }
+.chip { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 3px 12px 3px 11px; font-family: var(--hand); font-weight: 400; font-size: 18px; line-height: 1.2; white-space: nowrap; color: var(--ink); background: var(--paper); border-radius: 2px 5px 3px 6px / 5px 2px 6px 3px; box-shadow: 0 0 0 1px rgba(31, 74, 92, 0.2), 2px 3px 0 rgba(20, 52, 66, 0.28); transform: rotate(-1.1deg); }
+.chip:nth-child(even) { transform: rotate(0.8deg); }
+/* Bout de ruban adhésif qui tient l'étiquette. */
+.chip::before { content: ''; position: absolute; left: -8px; top: -4px; width: 22px; height: 10px; background: rgba(59, 167, 160, 0.62); transform: rotate(-34deg); pointer-events: none; }
+.chip:nth-child(even)::before { left: auto; right: -8px; background: rgba(242, 123, 91, 0.62); transform: rotate(32deg); }
+.chip.zone { color: var(--ink-soft); font-size: 16px; }
+/* Cale pleine : le mot « pleine » accompagne la couleur. */
+.chip.warn { color: var(--coral-deep); }
+.tools { display: flex; gap: 8px; }
+
+/* Moulinet : une bande de papier, deux coups de pinceau découverts par un cache qui glisse. */
+.reel { position: absolute; left: 50%; bottom: calc(26px + var(--safe-b)); transform: translateX(-50%); width: min(420px, calc(100vw - 150px)); padding: 10px 14px 13px; color: var(--ink); background: var(--paper); border-radius: 3px 6px 4px 7px / 6px 3px 7px 4px; box-shadow: 0 0 0 1px rgba(31, 74, 92, 0.2), var(--drop); }
+.reel::before { content: ''; position: absolute; left: 50%; top: -7px; width: 54px; height: 14px; margin-left: -27px; background: rgba(59, 167, 160, 0.62); transform: rotate(-2deg); pointer-events: none; }
+.reel.hidden { display: none; }
+.reel .label { font-family: var(--hand); font-weight: 400; font-size: 17px; line-height: 1.15; display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.reel .label span:last-child { color: var(--ink-soft); }
+.bar { position: relative; height: 14px; border: 1.5px solid rgba(31, 74, 92, 0.6); border-radius: 8px 5px 9px 4px / 5px 8px 4px 9px; overflow: hidden; }
+.bar + .bar { margin-top: 8px; }
+/* Le cache couleur papier glisse vers la droite et découvre le lavis (transform seul, pas de largeur animée). */
+.bar b { position: absolute; inset: 0; background: #e9e1cf; transform: translateX(0); transition: transform 0.06s linear; }
+.bar.tension { background: linear-gradient(90deg, var(--good) 0 50%, var(--mid) 68%, var(--danger) 86%); }
+.bar.tension::after { content: ''; position: absolute; top: 0; bottom: 0; left: 82%; width: 2px; background: var(--ink); }
+.bar.distance { background: linear-gradient(90deg, #8fd3cd, var(--lagoon)); }
+.reel.danger { box-shadow: 0 0 0 2px var(--danger), var(--drop); animation: shake 0.12s infinite; }
+@keyframes shake { 50% { transform: translateX(calc(-50% + 2px)); } }
+
+/* Petits mots : un bout de papier scotché, pas une bulle. */
+.toasts { position: absolute; top: calc(66px + var(--safe-t)); left: 50%; transform: translateX(-50%); display: grid; gap: 10px; justify-items: center; pointer-events: none; width: min(92vw, 520px); }
+.toast { position: relative; padding: 8px 18px 9px; font-family: var(--hand); font-weight: 400; font-size: 18px; line-height: 1.2; text-align: center; color: var(--ink); background: var(--paper); border-radius: 2px 6px 3px 5px / 5px 3px 6px 2px; box-shadow: 0 0 0 1px rgba(31, 74, 92, 0.2), var(--drop); transform: rotate(-0.8deg); animation: toast 3.2s ease forwards; }
+.toast::before { content: ''; position: absolute; left: 50%; top: -6px; width: 40px; height: 12px; margin-left: -20px; background: rgba(242, 123, 91, 0.62); transform: rotate(2deg); }
+@keyframes toast { 0% { opacity: 0; transform: translateY(-8px) rotate(-0.8deg); } 8%, 85% { opacity: 1; transform: rotate(-0.8deg); } 100% { opacity: 0; transform: rotate(-0.8deg); } }
+
+@media (max-width: 560px) {
+  .chip { font-size: 17px; padding: 2px 10px; }
+  .chip.zone { display: none; }
+  .chips { flex-direction: column; align-items: flex-start; }
+  .toasts { top: calc(136px + var(--safe-t)); }
+  .reel .label { font-size: 16px; }
+  .reel { left: calc(16px + var(--safe-l)); transform: none; width: calc(100vw - 134px); bottom: calc(30px + var(--safe-b)); }
+  @keyframes shake { 50% { transform: translateX(2px); } }
+}
+/* Très petit téléphone (320 px) : les quatre boutons en carré, sinon « Pause » sortait de l'écran. */
+@media (max-width: 380px) { .tools { display: grid; grid-template-columns: repeat(2, 48px); } }
