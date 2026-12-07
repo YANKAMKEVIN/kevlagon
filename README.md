@@ -30,7 +30,7 @@ Le phare de l’île Brume s’est éteint et son gardien, Élio, a disparu en l
 
 L’interface n’est plus un panneau sombre posé sur l’illustration : c’est le **carnet de pêche** du joueur.
 
-- **Matière** : papier aquarelle à spirale (grain, marge rose, lavis lagon et corail), ruban adhésif, choses collées. Tout est dessiné en CSS (dégradés, SVG encodés), aucune image ajoutée.
+- **Matière** : papier aquarelle à spirale (marge rose, lavis lagon et corail), ruban adhésif, choses collées. Tout est dessiné en CSS (dégradés, SVG encodés), aucune image ajoutée.
 - **Lettrage** : Patrick Hand (OFL), écriture à la main, embarquée dans `src/ui/fonts/` avec sa licence ; Nunito reste pour les textes longs.
 - **Boutons** : des bouchons de pêche. Fuseau couché à calotte corail (action) ou lagon, antenne et émerillon ; gros bouchon rond en mer ; bouchons vus de dessus pour les outils, la fermeture, le joystick et les cases des réglages. Cibles de 48 px au moins.
 - **Verbe** : « Lever l’ancre » reste le verbe d’accueil ; une prise se range avec « Coller au carnet ».

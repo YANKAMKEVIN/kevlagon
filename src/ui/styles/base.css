@@ -12,7 +12,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .row { display: flex; gap: 12px 18px; flex-wrap: wrap; align-items: center; }
 .row.center { justify-content: center; }
 .ico { width: 18px; height: 18px; display: inline-block; vertical-align: -4px; }
-.loading { position: absolute; inset: 0; display: grid; place-items: center; background: var(--grain), var(--paper); font-family: var(--hand); font-weight: 400; font-size: 26px; color: var(--ink); }
+.loading { position: absolute; inset: 0; display: grid; place-items: center; background: var(--paper); font-family: var(--hand); font-weight: 400; font-size: 26px; color: var(--ink); }
 /* Mouvements réduits forcés depuis les réglages (ou hérités du système, voir display.ts). */
 html.calm *, html.calm *::before, html.calm *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
 html.calm .story p, html.calm .enter { animation-delay: 0s !important; }

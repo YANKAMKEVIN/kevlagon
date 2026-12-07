@@ -1,14 +1,14 @@
 /* La matière : une page de carnet à spirale en papier aquarelle, du ruban adhésif, des choses collées. */
+/* Coins égaux : une fenêtre qui défile, aux coins inégaux, demande un masque de découpe coûteux au compositeur. */
 .page {
-  color: var(--ink); border-radius: 3px 12px 12px 3px;
+  color: var(--ink); border-radius: 6px;
   background:
     radial-gradient(circle at 15px 13px, var(--deep) 0 3.4px, rgba(31, 74, 92, 0.3) 3.4px 4.4px, rgba(31, 74, 92, 0) 4.8px) 0 0 / 30px 26px repeat-y,
     linear-gradient(180deg, rgba(109, 133, 145, 0) 11px, #c9d3d6 11px 12px, #6d8591 12px 14.5px, rgba(109, 133, 145, 0) 14.5px) 0 0 / 14px 26px repeat-y,
     linear-gradient(90deg, rgba(242, 123, 91, 0) 33px, rgba(242, 123, 91, 0.5) 33px 34.2px, rgba(242, 123, 91, 0) 34.2px),
     var(--wash-lagoon) right -70px top -46px / 260px 130px no-repeat,
     var(--wash-coral) left -30px bottom -50px / 240px 120px no-repeat,
-    radial-gradient(130% 100% at 50% 40%, rgba(160, 130, 80, 0) 62%, rgba(160, 130, 80, 0.16)),
-    var(--grain), var(--paper);
+    var(--paper);
   /* Pages du dessous puis ombre nette sur la mer : aucun flou (une ombre floue sur ces coins inégaux est très lente en rendu logiciel). */
   box-shadow: 3px 3px 0 var(--paper-shade), 6px 6px 0 #d6cbb0, 11px 13px 0 rgba(8, 30, 40, 0.34);
 }
@@ -19,7 +19,7 @@
 .panel { position: relative; width: min(640px, 100%); max-height: min(86vh, 760px); overflow: auto; padding: 22px 22px 22px 48px; animation: rise 0.25s cubic-bezier(.2,.9,.3,1.2); touch-action: pan-y; }
 .panel.wide { width: min(880px, 100%); }
 .panel:focus, .title:focus { outline: none; }
-@keyframes rise { from { transform: translateY(24px) rotate(-1.5deg); opacity: 0; } }
+@keyframes rise { from { transform: translateY(24px); opacity: 0; } }
 /* Titre de page : écrit à la main sur un coup de pinceau. */
 .panel h2 { width: fit-content; max-width: 100%; margin: 0 0 6px -8px; padding: 2px 16px 4px 8px; font-family: var(--hand); font-weight: 400; font-size: 34px; line-height: 1.05; color: var(--ink); background: var(--wash-lagoon) center / 100% 100% no-repeat; }
 .panel .sub { color: var(--ink-soft); margin: 0 0 14px; font-size: 14px; }
@@ -37,7 +37,8 @@
 .colle > img, .colle > canvas { display: block; max-width: 100%; }
 /* Illustration manquante : pas de cadre vide. */
 .colle:not(:has(img, canvas)) { display: none; }
-.colle.photo { width: 100%; margin: 2px 0 16px; }
+/* Grande photo droite : une grande image tournée est rééchantillonnée, coûteux en rendu logiciel. */
+.colle.photo { width: 100%; margin: 2px 0 16px; transform: none; }
 .banner { width: 100%; height: clamp(110px, 24vw, 180px); object-fit: cover; object-position: center 35%; }
 .panel:has(> .photo) > .close { position: absolute; top: 12px; right: 12px; float: none; }
 /* Légende manuscrite d'une prise collée. */

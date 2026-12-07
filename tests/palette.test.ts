@@ -48,7 +48,7 @@ describe('palette du carnet : lisibilité', () => {
     expect(contrast(token('paper'), token('ink'))).toBeGreaterThanOrEqual(7);
   });
   it('les étiquettes du HUD sont opaques : aucun verre teinté au-dessus de la mer', () => {
-    expect(css).toMatch(/\.chip \{[^}]*background: var\(--grain\), var\(--paper\)/);
+    expect(css).toMatch(/\.chip \{[^}]*background: var\(--paper\);/);
     expect(css).not.toMatch(/backdrop-filter/);
     // L'encre reste lisible même si l'étiquette se posait sur le lagon clair (repère du rendu).
     expect(contrast(token('ink'), [...PALETTE.lagonLight])).toBeGreaterThanOrEqual(4.5);
